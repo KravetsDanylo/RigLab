@@ -1,4 +1,4 @@
-# PLAN.md — Поетапний план реалізації PCForge
+# PLAN.md — Поетапний план реалізації RigLab
 
 Позначай виконані кроки `[x]` після перевірки `typecheck` і тестів відповідного етапу, а по завершенню кожного етапу створюй атомарний коміт (Conventional Commits) і пуш у `origin main` (див. скіл `git-workflow`).
 
@@ -6,7 +6,7 @@
 
 ## Етап 0: Інфраструктура та каркас монорепо
 - [x] Ініціалізувати Git (`main`), `.gitignore`, GitHub Actions CI (`.github/workflows/ci.yml`) та створити початковий коміт фундаменту.
-- [ ] Підключити віддалений репозиторій GitHub (`origin`) і залити початковий коміт.
+- [x] Підключити віддалений репозиторій GitHub (`origin`) і залити початковий коміт.
 - [ ] Створити кореневий `package.json` з npm workspaces (`shared`, `server`, `client`) та скриптами (`dev`, `build`, `start`, `test`, `typecheck`, `db:migrate`, `db:seed`).
 - [ ] Створити `docker-compose.yml` для PostgreSQL 16 + `.env.example`.
 - [ ] Налаштувати пакет `shared/` (спільні TypeScript-типи категорій, ролей, статусів, `ProductSpecs`, API-контрактів).

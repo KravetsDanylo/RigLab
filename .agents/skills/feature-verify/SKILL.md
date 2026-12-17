@@ -1,12 +1,12 @@
 ---
 name: feature-verify
 description: >-
-  End-to-end verification checklist for PCForge features and completed PLAN.md stages.
+  End-to-end verification checklist for RigLab features and completed PLAN.md stages.
   Runs typecheck, Vitest/Supertest tests, production build, security checks, and browser UI
   verification. Use after completing any feature or stage before marking it done in PLAN.md.
 ---
 
-# PCForge Feature Verification Checklist
+# RigLab Feature Verification Checklist
 
 Run through these checks in order before marking a task `[x]` in `PLAN.md`.
 

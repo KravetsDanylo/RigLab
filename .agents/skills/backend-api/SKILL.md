@@ -6,7 +6,7 @@ description: >-
   RBAC security middleware, and Supertest integration tests. Use whenever modifying backend routes or services.
 ---
 
-# PCForge Backend REST API Procedure
+# RigLab Backend REST API Procedure
 
 ## 1. Strict Layering Order
 Implement every new API capability in this exact order:

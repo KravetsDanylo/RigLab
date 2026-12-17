@@ -6,7 +6,7 @@ description: >-
   components, and verifying migrations with Docker Compose. Use when modifying schema.prisma or seed.ts.
 ---
 
-# PCForge Database & Migrations Workflow
+# RigLab Database & Migrations Workflow
 
 ## 1. Prerequisites
 Verify the local PostgreSQL container is running before any Prisma command:

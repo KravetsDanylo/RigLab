@@ -2,11 +2,11 @@
 name: git-workflow
 description: >-
   Guides Git commit history management, Conventional Commits formatting, safe pushing
-  to GitHub, secret/artifact checks, and GitHub Actions CI maintenance for PCForge.
+  to GitHub, secret/artifact checks, and GitHub Actions CI maintenance for RigLab.
   Use whenever committing completed tasks or stages, pushing to GitHub, or updating CI.
 ---
 
-# PCForge Git & GitHub CI Workflow
+# RigLab Git & GitHub CI Workflow
 
 ## 1. Branch & Commit Cadence
 - **Primary branch:** `main` (linear, clean, atomic commit history).

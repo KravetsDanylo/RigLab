@@ -6,7 +6,7 @@ description: >-
   Use when updating Mermaid diagrams, compiling Section 3.4 test tables, or preparing defense materials.
 ---
 
-# PCForge Coursework Documentation & Diagrams Workflow
+# RigLab Coursework Documentation & Diagrams Workflow
 
 All generated materials must align strictly with the structure required by `Вимоги до курсової роботи.pdf` and `Методичні вказівки до виконання курсової роботи.pdf` (НУ «Львівська політехніка», кафедра АСУ).
 

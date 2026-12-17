@@ -1,12 +1,12 @@
 ---
 name: ui-design-system
 description: >-
-  Guides creation and refactoring of PCForge frontend pages, reusable React components,
+  Guides creation and refactoring of RigLab frontend pages, reusable React components,
   Light/Dark Tailwind styling, responsive Flexbox/Grid layouts, and A4 @media print reports.
   Use this skill whenever building or updating UI components, pages, or print templates in client/.
 ---
 
-# PCForge UI Design System & Component Workflow
+# RigLab UI Design System & Component Workflow
 
 ## 1. Visual Language & Theme Rules
 - **Default theme:** Light (`bg-slate-50`, cards `bg-white border-slate-200`, text `text-slate-900`, muted `text-slate-600`) so screenshots in the printed coursework document stay clean and legible.

@@ -1,12 +1,12 @@
 ---
 name: pc-engines
 description: >-
-  Guides development and verification of PCForge's pure algorithmic and mathematical core:
+  Guides development and verification of RigLab's pure algorithmic and mathematical core:
   CompatibilityEngine (8 rules), PowerCalculator, AutoBuildEngine (multi-criteria linear
   scalarization), and BalanceAnalyzer. Use whenever implementing or modifying server/src/engines/.
 ---
 
-# PCForge Algorithmic & Mathematical Engines Workflow
+# RigLab Algorithmic & Mathematical Engines Workflow
 
 ## 1. Architectural Invariants
 - All engine modules live in `server/src/engines/`:
