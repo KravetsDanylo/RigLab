@@ -1,0 +1,101 @@
+name: CI — PCForge
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Typecheck, Test & Build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: pcforge
+          POSTGRES_PASSWORD: pcforge_ci_password
+          POSTGRES_DB: pcforge_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://pcforge:pcforge_ci_password@localhost:5432/pcforge_test?schema=public
+      JWT_SECRET: ci-test-jwt-secret-pcforge-minimum-32-chars
+      NODE_ENV: test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check workspace initialization
+        id: check
+        run: |
+          if [ -f package.json ] && [ -f package-lock.json ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Workspaces not initialized yet — skipping build/test until Stage 0."
+          fi
+
+      - name: Setup Node.js 24
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.check.outputs.ready == 'true'
+        run: npm ci
+
+      - name: Check Prisma setup
+        if: steps.check.outputs.ready == 'true'
+        id: prisma
+        run: |
+          if [ -f server/prisma/schema.prisma ]; then
+            echo "has_schema=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_schema=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -d server/prisma/migrations ] && [ "$(ls -A server/prisma/migrations)" ]; then
+            echo "has_migrations=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_migrations=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -f server/prisma/seed.ts ]; then
+            echo "has_seed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_seed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate Prisma Client
+        if: steps.check.outputs.ready == 'true' && steps.prisma.outputs.has_schema == 'true'
+        run: npm --workspace=server exec prisma -- generate
+
+      - name: Apply Prisma migrations
+        if: steps.check.outputs.ready == 'true' && steps.prisma.outputs.has_migrations == 'true'
+        run: npm --workspace=server exec prisma -- migrate deploy
+
+      - name: Seed database
+        if: steps.check.outputs.ready == 'true' && steps.prisma.outputs.has_seed == 'true'
+        run: npm run db:seed
+
+      - name: Typecheck all workspaces
+        if: steps.check.outputs.ready == 'true'
+        run: npm run typecheck
+
+      - name: Run Vitest & Supertest suite
+        if: steps.check.outputs.ready == 'true'
+        run: npm test
+
+      - name: Production build
+        if: steps.check.outputs.ready == 'true'
+        run: npm run build
