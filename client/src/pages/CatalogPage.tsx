@@ -4,7 +4,6 @@ import {
   AlertCircle,
   ChevronLeft,
   ChevronRight,
-  Filter,
   PackageSearch,
   RefreshCw,
   RotateCcw,
@@ -255,26 +254,23 @@ export function CatalogPage() {
     Object.keys(activeSpecs).length > 0;
 
   const filterPanelContent = (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-          <Filter className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-          Фільтри
-        </h2>
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-sm font-medium text-[var(--text-primary)]">Фільтри</h2>
         {hasActiveFilters && (
           <button
             type="button"
             onClick={resetAllFilters}
-            className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[var(--accent-text)] transition-colors duration-150 hover:bg-[var(--accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer"
           >
-            <RotateCcw className="h-3 w-3" />
+            <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
             Скинути
           </button>
         )}
       </div>
 
       {/* Availability */}
-      <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+      <label className="flex items-center gap-2 text-sm text-[var(--text-primary)] select-none cursor-pointer">
         <input
           type="checkbox"
           checked={inStockOnly}
@@ -284,36 +280,38 @@ export function CatalogPage() {
               else next.delete('inStock');
             })
           }
-          className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+          className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
         />
-        Лише в наявності
+        <span>Лише в наявності</span>
       </label>
 
       {/* Price Range */}
-      <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
-        <p className="mb-2.5 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
-          Ціна (₴)
-        </p>
+      <div className="border-t border-[var(--border-hairline)] pt-4">
+        <p className="mb-2 text-xs leading-4 font-medium text-[var(--text-secondary)]">Ціна (₴)</p>
         <div className="grid grid-cols-2 gap-2">
           <Input
             type="number"
             min={0}
+            aria-label="Мінімальна ціна"
             placeholder={facets ? String(facets.priceRange.min) : 'Від'}
             value={minPriceInput}
             onChange={(e) => setMinPriceInput(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') applyPriceRange();
             }}
+            className="font-mono tabular-nums"
           />
           <Input
             type="number"
             min={0}
+            aria-label="Максимальна ціна"
             placeholder={facets ? String(facets.priceRange.max) : 'До'}
             value={maxPriceInput}
             onChange={(e) => setMaxPriceInput(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') applyPriceRange();
             }}
+            className="font-mono tabular-nums"
           />
         </div>
         <Button size="sm" variant="outline" className="mt-2 w-full" onClick={applyPriceRange}>
@@ -325,21 +323,21 @@ export function CatalogPage() {
       {facets ? (
         <>
           {facets.brands.length > 0 && (
-            <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
-              <p className="mb-2.5 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+            <div className="border-t border-[var(--border-hairline)] pt-4">
+              <p className="mb-2 text-xs leading-4 font-medium text-[var(--text-secondary)]">
                 Виробник
               </p>
               <div className="max-h-44 space-y-2 overflow-y-auto pr-1">
                 {facets.brands.map((brand) => (
                   <label
                     key={brand}
-                    className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer"
+                    className="flex items-center gap-2 text-sm text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)] select-none cursor-pointer"
                   >
                     <input
                       type="checkbox"
                       checked={selectedBrands.includes(brand)}
                       onChange={() => handleToggleBrand(brand)}
-                      className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                      className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
                     />
                     <span>{brand}</span>
                   </label>
@@ -352,11 +350,11 @@ export function CatalogPage() {
             if (values.length === 0) return null;
             const selectedSet = new Set((activeSpecs[specKey] ?? '').split(',').filter(Boolean));
             return (
-              <div key={specKey} className="border-t border-slate-200 pt-4 dark:border-slate-800">
-                <p className="mb-2.5 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+              <div key={specKey} className="border-t border-[var(--border-hairline)] pt-4">
+                <p className="mb-2 text-xs leading-4 font-medium text-[var(--text-secondary)]">
                   {SPEC_FILTER_LABELS_UK[specKey] ?? specKey}
                 </p>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {values.map((val) => {
                     const strVal = String(val);
                     const isChecked = selectedSet.has(strVal);
@@ -365,10 +363,10 @@ export function CatalogPage() {
                         key={strVal}
                         type="button"
                         onClick={() => handleSelectSpecOption(specKey, strVal)}
-                        className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                        className={`rounded-md border px-2 py-1 font-mono text-xs leading-4 font-medium tabular-nums transition-colors duration-150 ease-[var(--ease-riglab)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer ${
                           isChecked
-                            ? 'border-indigo-600 bg-indigo-600 text-white dark:border-indigo-500 dark:bg-indigo-500'
-                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                            ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                            : 'border-[var(--border-hairline)] bg-[var(--bg-raised)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                         }`}
                       >
                         {formatSpecFilterOption(specKey, val)}
@@ -381,7 +379,7 @@ export function CatalogPage() {
           })}
         </>
       ) : (
-        <div className="border-t border-slate-200 pt-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+        <div className="border-t border-[var(--border-hairline)] pt-4 text-xs leading-5 text-[var(--text-muted)]">
           Оберіть конкретну категорію вище, щоб відкрити технічні фільтри (сокет, тип DDR, VRAM,
           форм-фактор, потужність БЖ).
         </div>
@@ -391,12 +389,18 @@ export function CatalogPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header & Category Pills */}
+      {/* Header & Category Tabs */}
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+        <div className="inline-flex items-center gap-2 text-xs leading-4 text-[var(--text-secondary)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+          <span className="font-mono tabular-nums">
+            Каталог RigLab · {activeCategory ? CATEGORY_LABELS_UK[activeCategory] : '8 категорій'}
+          </span>
+        </div>
+        <h1 className="mt-2 text-2xl leading-tight font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-3xl">
           {activeCategory ? CATEGORY_LABELS_UK[activeCategory] : 'Каталог комплектуючих'}
         </h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
           Пошук, фільтрація за технічними характеристиками та швидке додавання у конфігуратор ПК
         </p>
 
@@ -404,10 +408,10 @@ export function CatalogPage() {
           <button
             type="button"
             onClick={() => handleSelectCategory(undefined)}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
+            className={`inline-flex h-8 items-center gap-2 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 ease-[var(--ease-riglab)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer ${
               !activeCategory
-                ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs dark:border-indigo-500 dark:bg-indigo-500'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
             }`}
           >
             Усі категорії
@@ -417,13 +421,13 @@ export function CatalogPage() {
               key={slug}
               type="button"
               onClick={() => handleSelectCategory(slug)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
+              className={`inline-flex h-8 items-center gap-2 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 ease-[var(--ease-riglab)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer ${
                 activeCategory === slug
-                  ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs dark:border-indigo-500 dark:bg-indigo-500'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
               }`}
             >
-              <CategoryIcon slug={slug} className="h-4 w-4" />
+              <CategoryIcon slug={slug} className="h-4 w-4 shrink-0" strokeWidth={1.5} />
               {CATEGORY_LABELS_UK[slug]}
             </button>
           ))}
@@ -433,26 +437,28 @@ export function CatalogPage() {
       {/* Search & Sort Toolbar */}
       <Card padding="sm">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <Input
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Пошук за назвою, брендом або SKU (напр. Ryzen, RTX 4070, DDR5)..."
-              leftIcon={<Search className="h-4 w-4" />}
+              placeholder="Пошук за назвою, брендом або SKU"
+              aria-label="Пошук товарів у каталозі"
+              leftIcon={<Search className="h-4 w-4" strokeWidth={1.5} />}
             />
           </div>
 
           <div className="flex items-center gap-2">
             <Button
-              variant="outline"
-              className="lg:hidden"
+              variant={mobileFiltersOpen ? 'secondary' : 'outline'}
+              className="shrink-0 lg:hidden"
+              aria-expanded={mobileFiltersOpen}
               onClick={() => setMobileFiltersOpen((prev) => !prev)}
-              leftIcon={<SlidersHorizontal className="h-4 w-4" />}
+              leftIcon={<SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} />}
             >
               Фільтри
             </Button>
 
-            <div className="w-full sm:w-52">
+            <div className="min-w-0 flex-1 sm:w-52 sm:flex-none">
               <Select
                 aria-label="Сортування товарів"
                 value={sort}
@@ -472,18 +478,20 @@ export function CatalogPage() {
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3 text-xs leading-4 text-[var(--text-secondary)]">
           <span>
             Знайдено товарів:{' '}
-            <strong className="text-slate-900 tabular-nums dark:text-slate-100">{meta.total}</strong>
+            <span className="font-mono font-medium tabular-nums text-[var(--text-primary)]">
+              {meta.total}
+            </span>
           </span>
           {hasActiveFilters && (
             <button
               type="button"
               onClick={resetAllFilters}
-              className="inline-flex items-center gap-1 font-medium text-indigo-600 hover:underline dark:text-indigo-400 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium text-[var(--accent-text)] transition-colors duration-150 hover:bg-[var(--accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" strokeWidth={1.5} />
               Очистити всі фільтри
             </button>
           )}
@@ -498,22 +506,22 @@ export function CatalogPage() {
       {/* Main Content Grid */}
       <div className="flex flex-col gap-6 lg:flex-row">
         <aside className="hidden w-72 shrink-0 lg:block">
-          <Card className="sticky top-22">{filterPanelContent}</Card>
+          <Card className="sticky top-20">{filterPanelContent}</Card>
         </aside>
 
         <div className="min-w-0 flex-1 space-y-6">
           {error ? (
-            <Card className="border-rose-200 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/30">
+            <Card className="border-[var(--danger-border)] bg-[var(--danger-soft)]">
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-3 text-rose-800 dark:text-rose-200">
-                  <AlertCircle className="h-5 w-5 shrink-0" />
+                <div className="flex items-center gap-3 text-[var(--danger)]">
+                  <AlertCircle className="h-5 w-5 shrink-0" strokeWidth={1.5} />
                   <p className="text-sm font-medium">{error}</p>
                 </div>
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => void loadProducts()}
-                  leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+                  leftIcon={<RefreshCw className="h-4 w-4" strokeWidth={1.5} />}
                 >
                   Спробувати ще раз
                 </Button>
@@ -527,11 +535,14 @@ export function CatalogPage() {
             </div>
           ) : products.length === 0 ? (
             <EmptyState
-              icon={<PackageSearch className="h-7 w-7" />}
+              icon={<PackageSearch className="h-5 w-5" strokeWidth={1.5} />}
               title="Товарів за вашим запитом не знайдено"
               description="Спробуйте змінити параметри пошуку, розширити діапазон цін або скинути технічні фільтри."
               action={
-                <Button onClick={resetAllFilters} leftIcon={<RotateCcw className="h-4 w-4" />}>
+                <Button
+                  onClick={resetAllFilters}
+                  leftIcon={<RotateCcw className="h-4 w-4" strokeWidth={1.5} />}
+                >
                   Скинути фільтри
                 </Button>
               }
@@ -546,7 +557,10 @@ export function CatalogPage() {
 
               {/* Pagination */}
               {meta.totalPages > 1 && (
-                <div className="flex items-center justify-center gap-2 pt-2">
+                <nav
+                  aria-label="Навігація сторінками"
+                  className="flex flex-wrap items-center justify-center gap-2 pt-2"
+                >
                   <Button
                     variant="outline"
                     size="sm"
@@ -554,20 +568,21 @@ export function CatalogPage() {
                     onClick={() =>
                       updateParams((next) => next.set('page', String(page - 1)), false)
                     }
-                    leftIcon={<ChevronLeft className="h-4 w-4" />}
+                    leftIcon={<ChevronLeft className="h-4 w-4" strokeWidth={1.5} />}
                   >
                     Назад
                   </Button>
-                  <div className="flex items-center gap-1">
+                  <div className="flex flex-wrap items-center justify-center gap-1">
                     {Array.from({ length: meta.totalPages }, (_, i) => i + 1).map((p) => (
                       <button
                         key={p}
                         type="button"
+                        aria-current={p === page ? 'page' : undefined}
                         onClick={() => updateParams((next) => next.set('page', String(p)), false)}
-                        className={`h-8 w-8 rounded-lg text-sm font-semibold tabular-nums transition-colors cursor-pointer ${
+                        className={`h-8 min-w-8 rounded-lg border px-2 font-mono text-xs font-medium tabular-nums transition-colors duration-150 ease-[var(--ease-riglab)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer ${
                           p === page
-                            ? 'bg-indigo-600 text-white'
-                            : 'text-slate-700 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800'
+                            ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                            : 'border-transparent text-[var(--text-secondary)] hover:border-[var(--border-hairline)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]'
                         }`}
                       >
                         {p}
@@ -581,11 +596,11 @@ export function CatalogPage() {
                     onClick={() =>
                       updateParams((next) => next.set('page', String(page + 1)), false)
                     }
-                    rightIcon={<ChevronRight className="h-4 w-4" />}
+                    rightIcon={<ChevronRight className="h-4 w-4" strokeWidth={1.5} />}
                   >
                     Далі
                   </Button>
-                </div>
+                </nav>
               )}
             </>
           )}
