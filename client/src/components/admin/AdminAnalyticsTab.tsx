@@ -274,7 +274,7 @@ export function AdminAnalyticsTab() {
                       <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                       <YAxis
                         tick={{ fontSize: 11 }}
-                        tickFormatter={(val: number) => `${Math.round(val / 1000)}k`}
+                        tickFormatter={(val: number) => `${Math.round(val / 1000)} тис.`}
                       />
                       <Tooltip
                         formatter={(value) => [formatUah(Number(value ?? 0)), 'Виручка']}
@@ -321,7 +321,7 @@ export function AdminAnalyticsTab() {
                       />
                       <YAxis
                         tick={{ fontSize: 11 }}
-                        tickFormatter={(val: number) => `${Math.round(val / 1000)}k`}
+                        tickFormatter={(val: number) => `${Math.round(val / 1000)} тис.`}
                       />
                       <Tooltip
                         formatter={(value) => [formatUah(Number(value ?? 0)), 'Виручка']}

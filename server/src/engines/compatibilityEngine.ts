@@ -284,13 +284,30 @@ export function evaluateSlotCandidates(
   candidates: EngineProduct[],
   currentSlots: EngineBuildSlots,
 ): EvaluatedCandidate[] {
+  const baselineIssues = checkCompatibilityIssues(currentSlots);
+  const baselineR8Severity = baselineIssues.find((issue) => issue.ruleCode === 'R8')?.severity;
+
   return candidates.map((candidate) => {
     const nextSlots: EngineBuildSlots = {
       ...currentSlots,
       [targetSlot]: candidate,
     };
     const allIssues = checkCompatibilityIssues(nextSlots);
-    const relevantIssues = allIssues.filter((issue) => issue.slots.includes(targetSlot));
+    const relevantIssues = allIssues.filter((issue) => {
+      if (issue.slots.includes(targetSlot)) {
+        return true;
+      }
+      // Flag PSU power budget conflicts introduced or escalated by adding a power-drawing component
+      if (issue.ruleCode === 'R8' && candidate.tdpWatts > 0) {
+        if (!baselineR8Severity) {
+          return true;
+        }
+        if (baselineR8Severity === 'WARNING' && issue.severity === 'ERROR') {
+          return true;
+        }
+      }
+      return false;
+    });
     const hasError = relevantIssues.some((issue) => issue.severity === 'ERROR');
 
     return {

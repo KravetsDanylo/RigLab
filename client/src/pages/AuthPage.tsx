@@ -158,6 +158,8 @@ export function AuthPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+380671234567"
+              minLength={7}
+              maxLength={25}
               autoComplete="tel"
             />
           )}

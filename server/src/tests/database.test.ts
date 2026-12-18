@@ -79,6 +79,20 @@ describe('Database Seed & Local Assets Integrity', () => {
     expect(office.validation.isCompatible).toBe(true);
     expect(office.totalPrice).toBeLessThanOrEqual(22000);
     expect(office.slots.gpu).toBeUndefined();
+    expect((office.slots.cpu?.specs as { hasIntegratedGpu?: boolean })?.hasIntegratedGpu).toBe(true);
+    expect(office.validation.issues.some((i) => i.ruleCode === 'R8_IGPU')).toBe(false);
+
+    const officeIntel = generateAutoBuild(catalog, {
+      budget: 25000,
+      purpose: 'OFFICE',
+      platform: 'INTEL',
+    });
+    expect(officeIntel.validation.isCompatible).toBe(true);
+    expect(officeIntel.slots.gpu).toBeUndefined();
+    expect(
+      (officeIntel.slots.cpu?.specs as { hasIntegratedGpu?: boolean })?.hasIntegratedGpu,
+    ).toBe(true);
+    expect(officeIntel.validation.issues.some((i) => i.ruleCode === 'R8_IGPU')).toBe(false);
 
     const gamingMid = generateAutoBuild(catalog, { budget: 45000, purpose: 'GAMING', platform: 'AMD' });
     expect(gamingMid.validation.isCompatible).toBe(true);

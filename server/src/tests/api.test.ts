@@ -387,6 +387,25 @@ describe('RigLab REST API Integration Suite', () => {
       expect(csvRes.text.startsWith('\uFEFF')).toBe(true);
       expect(csvRes.text).toContain('Номер замовлення');
       expect(csvRes.text).toContain('RL-2026-0001');
+
+      // Invalid calendar date must return 400 (never 500)
+      const invalidDateRes = await request(app)
+        .get('/api/admin/analytics?from=2026-99-99')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(invalidDateRes.status).toBe(400);
+      expect(invalidDateRes.body.error.code).toBe('VALIDATION_ERROR');
+
+      const nonexistentFebRes = await request(app)
+        .get('/api/admin/analytics?from=2026-02-30')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(nonexistentFebRes.status).toBe(400);
+      expect(nonexistentFebRes.body.error.code).toBe('VALIDATION_ERROR');
+
+      const reversedCsvRes = await request(app)
+        .get('/api/admin/reports/sales.csv?from=2026-12-31&to=2026-01-01')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(reversedCsvRes.status).toBe(400);
+      expect(reversedCsvRes.body.error.code).toBe('BAD_REQUEST');
     });
 
     it('supports full Admin product CRUD with Zod specs validation', async () => {

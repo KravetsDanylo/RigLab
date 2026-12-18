@@ -19,7 +19,7 @@ import {
   SpecBadge,
   StatusBadge,
 } from '../components/common';
-import { Button, Card, Skeleton } from '../components/ui';
+import { Badge, Button, Card, Skeleton } from '../components/ui';
 import { catalogApi } from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import { useCartStore } from '../store/cartStore';
@@ -182,8 +182,9 @@ export function ProductDetailPage() {
         <div className="space-y-5 lg:col-span-7">
           <Card padding="lg" className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge kind="stock" stock={product.stock} showCount />
+                {!product.isActive && <Badge tone="neutral">Архівний товар</Badge>}
                 <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
                   SKU: {product.sku}
                 </span>
@@ -244,7 +245,7 @@ export function ProductDetailPage() {
               <div className="flex flex-wrap gap-2">
                 <Button
                   size="lg"
-                  disabled={product.stock <= 0}
+                  disabled={!product.isActive || product.stock <= 0}
                   leftIcon={<ShoppingCart className="h-4 w-4" />}
                   onClick={() => {
                     const res = addItem(product, 1);
@@ -260,6 +261,7 @@ export function ProductDetailPage() {
                 </Button>
                 <Button
                   size="lg"
+                  disabled={!product.isActive}
                   variant={isInBuild ? 'secondary' : 'outline'}
                   leftIcon={isInBuild ? <Check className="h-4 w-4" /> : <Wrench className="h-4 w-4" />}
                   onClick={() => {
@@ -325,7 +327,7 @@ export function ProductDetailPage() {
                 Сумісні комплектуючі
               </h2>
               <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
-                Підібрано автоматично движком CompatibilityEngine на основі технічних специфікацій
+                Підібрано автоматично системою перевірки сумісності на основі технічних специфікацій
               </p>
             </div>
             <Link
@@ -456,7 +458,7 @@ export function ProductDetailPage() {
             ) : (
               <div className="mt-3 space-y-3 text-sm text-slate-600 dark:text-slate-400">
                 <p>Щоб додати оцінку та відгук про комплектуючу, увійдіть у свій обліковий запис.</p>
-                <Link to="/auth" className="block">
+                <Link to={`/auth?redirect=/product/${product.id}`} className="block">
                   <Button variant="outline" className="w-full">
                     Увійти або зареєструватися
                   </Button>

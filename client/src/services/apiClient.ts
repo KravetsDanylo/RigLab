@@ -19,6 +19,47 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
   token?: string | null;
 }
 
+export function extractErrorMessage(
+  fallbackMessage: string,
+  code: string | undefined,
+  details: unknown,
+): string {
+  if (code === 'VALIDATION_ERROR' && details && typeof details === 'object') {
+    const record = details as {
+      formErrors?: unknown;
+      fieldErrors?: Record<string, unknown>;
+    };
+    const collected: string[] = [];
+
+    if (Array.isArray(record.formErrors)) {
+      for (const msg of record.formErrors) {
+        if (typeof msg === 'string' && msg.trim().length > 0) {
+          collected.push(msg.trim());
+        }
+      }
+    }
+
+    if (record.fieldErrors && typeof record.fieldErrors === 'object') {
+      for (const fieldMessages of Object.values(record.fieldErrors)) {
+        if (Array.isArray(fieldMessages)) {
+          for (const msg of fieldMessages) {
+            if (typeof msg === 'string' && msg.trim().length > 0) {
+              collected.push(msg.trim());
+            }
+          }
+        }
+      }
+    }
+
+    const unique = Array.from(new Set(collected));
+    if (unique.length > 0) {
+      return unique.slice(0, 3).join('. ');
+    }
+  }
+
+  return fallbackMessage;
+}
+
 export async function apiRequest<T>(
   endpoint: string,
   options: RequestOptions = {},
@@ -46,12 +87,13 @@ export async function apiRequest<T>(
 
   if (!response.ok) {
     const errorBody = payload && 'error' in payload ? payload.error : null;
-    throw new ApiClientError(
-      response.status,
-      errorBody?.code ?? 'HTTP_ERROR',
+    const code = errorBody?.code ?? 'HTTP_ERROR';
+    const message = extractErrorMessage(
       errorBody?.message ?? 'Не вдалося виконати запит до сервера',
+      code,
       errorBody?.details,
     );
+    throw new ApiClientError(response.status, code, message, errorBody?.details);
   }
 
   if (!payload || !('data' in payload)) {

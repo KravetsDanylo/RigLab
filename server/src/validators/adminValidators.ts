@@ -1,14 +1,33 @@
 import { z } from 'zod';
 import { CATEGORY_SLUGS, ORDER_STATUSES } from '@riglab/shared';
 
+function isValidIsoCalendarDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const [yearStr, monthStr, dayStr] = value.split('-');
+  const year = Number(yearStr);
+  const month = Number(monthStr);
+  const day = Number(dayStr);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
 export const analyticsQuerySchema = z.object({
   from: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Дата "від" має бути у форматі YYYY-MM-DD')
+    .refine(isValidIsoCalendarDate, 'Вкажіть коректну календарну дату початку періоду')
     .optional(),
   to: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Дата "до" має бути у форматі YYYY-MM-DD')
+    .refine(isValidIsoCalendarDate, 'Вкажіть коректну календарну дату завершення періоду')
     .optional(),
 });
 

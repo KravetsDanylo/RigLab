@@ -283,7 +283,7 @@ export function BuildAnalyticsSidebar({
           <>
             <div className="grid grid-cols-2 gap-2.5 text-xs">
               <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-950/60">
-                <div className="text-slate-500 dark:text-slate-400">Пікове P_total</div>
+                <div className="text-slate-500 dark:text-slate-400">Пікове споживання</div>
                 <div className="mt-0.5 text-base font-bold tabular-nums text-slate-900 dark:text-slate-100">
                   {power.totalWatts} Вт
                 </div>

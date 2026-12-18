@@ -10,19 +10,28 @@ import { apiRouter } from './routes/index.js';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const clientDistDir = path.resolve(currentDir, '../../client/dist');
+const isCompiledRuntime = path.basename(currentDir) === 'dist';
 
 export function createApp(): express.Express {
   const app = express();
+  const serveClientBundle =
+    (env.NODE_ENV === 'production' || (isCompiledRuntime && env.NODE_ENV !== 'test')) &&
+    fs.existsSync(path.join(clientDistDir, 'index.html'));
 
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: {
+        directives: {
+          'upgrade-insecure-requests': null,
+        },
+      },
     }),
   );
 
   app.use(
     cors({
-      origin: env.NODE_ENV === 'production' ? true : env.CLIENT_URL,
+      origin: env.NODE_ENV === 'production' || isCompiledRuntime ? true : env.CLIENT_URL,
       credentials: true,
     }),
   );
@@ -33,10 +42,10 @@ export function createApp(): express.Express {
   app.use('/api', apiRouter);
   app.use('/api', notFoundHandler);
 
-  if (env.NODE_ENV === 'production' && fs.existsSync(path.join(clientDistDir, 'index.html'))) {
+  if (serveClientBundle) {
     app.use(express.static(clientDistDir));
     app.use((req, res, next) => {
-      if (req.method === 'GET' && !req.path.startsWith('/api')) {
+      if (req.method === 'GET' && !req.path.startsWith('/api') && !path.extname(req.path)) {
         res.sendFile(path.join(clientDistDir, 'index.html'));
         return;
       }

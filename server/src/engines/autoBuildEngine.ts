@@ -1,5 +1,6 @@
 import {
   BUILD_PURPOSE_LABELS_UK,
+  CATEGORY_LABELS_UK,
   CATEGORY_SLUGS,
   type AutoBuildPurpose,
   type AutoBuildRequestDto,
@@ -592,9 +593,10 @@ export function generateAutoBuild(
   });
 
   if (candidateCpus.length === 0) {
+    const platformLabel = platform === 'ANY' ? 'будь-яка' : platform;
     throw new AutoBuildError(
       'INSUFFICIENT_CATALOG',
-      `У каталозі немає доступних процесорів для обраної платформи (${platform}).`,
+      `У каталозі немає доступних процесорів для обраної платформи (${platformLabel}).`,
     );
   }
 
@@ -617,10 +619,16 @@ export function generateAutoBuild(
     if (pools[cat].length === 0) {
       throw new AutoBuildError(
         'INSUFFICIENT_CATALOG',
-        `Недостатньо товарів у наявності в категорії «${cat}» для автоматичного підбору.`,
+        `Недостатньо товарів у наявності в категорії «${CATEGORY_LABELS_UK[cat]}» для автоматичного підбору.`,
       );
     }
   }
+
+  // Ensure budget downgrade/upgrade passes preserve platform preference and OFFICE iGPU constraints
+  const constrainedPools: Record<CategorySlug, EngineProduct[]> = {
+    ...pools,
+    cpu: candidateCpus,
+  };
 
   let bestCandidate: {
     slots: EngineBuildSlots;
@@ -630,12 +638,12 @@ export function generateAutoBuild(
   let minimumFeasibleBudget = Infinity;
 
   for (const cpu of candidateCpus) {
-    const constructed = buildForAnchorCpu(cpu, pools, budget, purpose, needsDiscreteGpu);
+    const constructed = buildForAnchorCpu(cpu, constrainedPools, budget, purpose, needsDiscreteGpu);
     if (!constructed) continue;
 
     let adjusted =
       sumBuildPrice(constructed) > budget
-        ? downgradeToFitBudget(constructed, pools, budget, purpose)
+        ? downgradeToFitBudget(constructed, constrainedPools, budget, purpose)
         : constructed;
 
     const afterDowngradePrice = sumBuildPrice(adjusted);
@@ -649,7 +657,7 @@ export function generateAutoBuild(
       continue;
     }
 
-    adjusted = upgradeWithRemainingBudget(adjusted, pools, budget, purpose);
+    adjusted = upgradeWithRemainingBudget(adjusted, constrainedPools, budget, purpose);
     const finalValidation = validateBuild(adjusted);
 
     if (!finalValidation.isCompatible || finalValidation.totalPrice > budget) {

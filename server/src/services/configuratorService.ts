@@ -1,5 +1,6 @@
 import { BuildPurpose } from '@prisma/client';
 import {
+  CATEGORY_LABELS_UK,
   CATEGORY_SLUGS,
   type AutoBuildResultDto,
   type BuildSlotsInput,
@@ -46,12 +47,13 @@ async function resolveSlotsToProducts(slotsInput: BuildSlotsInput): Promise<Engi
 
   for (const [slot, productId] of entries) {
     const product = byId.get(productId);
+    const slotLabel = CATEGORY_LABELS_UK[slot];
     if (!product) {
-      throw AppError.badRequest(`Компонент для слота «${slot}» не знайдено в каталозі.`);
+      throw AppError.badRequest(`Компонент для слота «${slotLabel}» не знайдено в каталозі.`);
     }
     if (product.categorySlug !== slot) {
       throw AppError.badRequest(
-        `Товар «${product.name}» належить до категорії «${product.categoryNameUk}» і не може бути встановлений у слот «${slot}».`,
+        `Товар «${product.name}» належить до категорії «${product.categoryNameUk}» і не може бути встановлений у слот «${slotLabel}».`,
       );
     }
     resolved[slot] = product;

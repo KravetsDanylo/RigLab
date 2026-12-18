@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import {
+  AlertCircle,
   Cpu,
   LogOut,
   Package,
   Printer,
+  RefreshCw,
   ShieldCheck,
   ShoppingCart,
   Trash2,
@@ -47,42 +49,46 @@ export function ProfilePage() {
   const [builds, setBuilds] = useState<SavedBuildDto[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
   const [loadingBuilds, setLoadingBuilds] = useState(true);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
+  const [buildsError, setBuildsError] = useState<string | null>(null);
   const [deletingBuildId, setDeletingBuildId] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadOrders = useCallback(async () => {
     if (!token) return;
-    let cancelled = false;
-
     setLoadingOrders(true);
-    ordersApi
-      .listMine(token)
-      .then((res) => {
-        if (!cancelled) {
-          setOrders(res.data);
-          setLoadingOrders(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setLoadingOrders(false);
-      });
+    setOrdersError(null);
+    try {
+      const res = await ordersApi.listMine(token);
+      setOrders(res.data);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Не вдалося завантажити історію замовлень';
+      setOrdersError(msg);
+      pushToast(msg, 'error');
+    } finally {
+      setLoadingOrders(false);
+    }
+  }, [token, pushToast]);
 
+  const loadBuilds = useCallback(async () => {
+    if (!token) return;
     setLoadingBuilds(true);
-    buildsApi
-      .listMine(token)
-      .then((res) => {
-        if (!cancelled) {
-          setBuilds(res.data);
-          setLoadingBuilds(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setLoadingBuilds(false);
-      });
+    setBuildsError(null);
+    try {
+      const res = await buildsApi.listMine(token);
+      setBuilds(res.data);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Не вдалося завантажити збережені збірки';
+      setBuildsError(msg);
+      pushToast(msg, 'error');
+    } finally {
+      setLoadingBuilds(false);
+    }
+  }, [token, pushToast]);
 
-    return () => {
-      cancelled = true;
-    };
-  }, [token]);
+  useEffect(() => {
+    void loadOrders();
+    void loadBuilds();
+  }, [loadOrders, loadBuilds]);
 
   if (!user || !token) {
     return <Navigate to="/auth?redirect=/profile" replace />;
@@ -218,6 +224,23 @@ export function ProfilePage() {
                 </Card>
               ))}
             </div>
+          ) : ordersError ? (
+            <Card className="border-rose-200 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/30">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3 text-rose-800 dark:text-rose-200">
+                  <AlertCircle className="h-5 w-5 shrink-0" />
+                  <p className="text-sm font-medium">{ordersError}</p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void loadOrders()}
+                  leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+                >
+                  Спробувати ще раз
+                </Button>
+              </div>
+            </Card>
           ) : orders.length === 0 ? (
             <EmptyState
               icon={<Package className="h-7 w-7" />}
@@ -302,6 +325,23 @@ export function ProfilePage() {
               </Card>
             ))}
           </div>
+        ) : buildsError ? (
+          <Card className="border-rose-200 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/30">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3 text-rose-800 dark:text-rose-200">
+                <AlertCircle className="h-5 w-5 shrink-0" />
+                <p className="text-sm font-medium">{buildsError}</p>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void loadBuilds()}
+                leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+              >
+                Спробувати ще раз
+              </Button>
+            </div>
+          </Card>
         ) : builds.length === 0 ? (
           <EmptyState
             icon={<Cpu className="h-7 w-7" />}

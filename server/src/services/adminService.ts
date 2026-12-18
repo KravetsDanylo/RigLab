@@ -30,6 +30,10 @@ function resolveDateRange(query: AnalyticsQuery): { fromDate: Date; toDate: Date
   const fromDate = query.from ? new Date(`${query.from}T00:00:00.000Z`) : defaultFrom;
   const toDate = query.to ? new Date(`${query.to}T23:59:59.999Z`) : defaultTo;
 
+  if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
+    throw AppError.badRequest('Вказано некоректну дату періоду.');
+  }
+
   if (fromDate > toDate) {
     throw AppError.badRequest('Дата початку періоду не може бути пізнішою за дату завершення.');
   }

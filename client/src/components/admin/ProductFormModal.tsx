@@ -788,7 +788,7 @@ export function ProductFormModal({
       open={open}
       onClose={onClose}
       title={editingProduct ? `Редагування: ${editingProduct.name}` : 'Новий товар у каталозі'}
-      subtitle="Технічні характеристики (specs) валідуються на сервері відповідно до обраної категорії"
+      subtitle="Технічні характеристики валідуються на сервері відповідно до обраної категорії"
       maxWidthClass="max-w-3xl"
     >
       <form onSubmit={handleSubmit} className="space-y-5">

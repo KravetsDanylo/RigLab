@@ -801,6 +801,34 @@ describe('CompatibilityEngine (8 rules)', () => {
     expect(evaluatedCases.find((c) => c.product.id === 'case-itx')?.isCompatible).toBe(false);
     expect(evaluatedCases.find((c) => c.product.id === 'case-matx')?.isCompatible).toBe(false);
   });
+
+  it('detects R8 PSU overload when evaluating GPU/CPU candidates against a selected PSU', () => {
+    // Existing PSU 550W + CPU 120W => 170W total (well within 550W)
+    const evaluatedGpus = evaluateSlotCandidates('gpu', [gpuRx6600, gpuRtx4070Super, gpuRtx4090], {
+      psu: psu550W,
+      cpu: cpuRyzen7800X3D,
+    });
+
+    // RX 6600 (132W): total 302W, P_req 400W <= 550W => compatible, no R8
+    const rx6600 = evaluatedGpus.find((g) => g.product.id === gpuRx6600.id)!;
+    expect(rx6600.isCompatible).toBe(true);
+    expect(rx6600.issues.some((i) => i.ruleCode === 'R8')).toBe(false);
+
+    // RTX 4090 (450W): total 620W > 550W => R8 ERROR => incompatible
+    const rtx4090 = evaluatedGpus.find((g) => g.product.id === gpuRtx4090.id)!;
+    expect(rtx4090.isCompatible).toBe(false);
+    expect(rtx4090.issues.some((i) => i.ruleCode === 'R8' && i.severity === 'ERROR')).toBe(true);
+
+    // Non-power-drawing component (Case) is NOT blamed for an already-existing PSU R8 error
+    const casesWithPreexistingR8 = evaluateSlotCandidates('case', [caseAtxMid], {
+      psu: psu550W,
+      cpu: cpuRyzen7800X3D,
+      gpu: gpuRtx4090,
+      motherboard: mbAm5Atx,
+    });
+    expect(casesWithPreexistingR8[0]?.isCompatible).toBe(true);
+    expect(casesWithPreexistingR8[0]?.issues.some((i) => i.ruleCode === 'R8')).toBe(false);
+  });
 });
 
 // ==================== 3. BalanceAnalyzer Tests ====================
@@ -897,12 +925,26 @@ describe('AutoBuildEngine', () => {
     expect(result.totalPrice).toBeLessThanOrEqual(22000);
     expect(result.slots.gpu).toBeUndefined();
     expect(result.slots.cpu).toBeDefined();
+    expect((result.slots.cpu!.specs as { hasIntegratedGpu: boolean }).hasIntegratedGpu).toBe(true);
+    expect(result.validation.issues.some((i) => i.ruleCode === 'R8_IGPU')).toBe(false);
     expect(result.slots.motherboard).toBeDefined();
     expect(result.slots.ram).toBeDefined();
     expect(result.slots.storage).toBeDefined();
     expect(result.slots.psu).toBeDefined();
     expect(result.slots.case).toBeDefined();
     expect(result.slots.cooler).toBeDefined();
+
+    // Regression: INTEL OFFICE with headroom must NOT upgrade i3-12100 (iGPU) to i5-13400F (no iGPU)
+    const intelOffice = generateAutoBuild(fixtureCatalog, {
+      budget: 30000,
+      purpose: 'OFFICE',
+      platform: 'INTEL',
+    });
+    expect(intelOffice.slots.gpu).toBeUndefined();
+    expect((intelOffice.slots.cpu!.specs as { hasIntegratedGpu: boolean }).hasIntegratedGpu).toBe(
+      true,
+    );
+    expect(intelOffice.validation.issues.some((i) => i.ruleCode === 'R8_IGPU')).toBe(false);
   });
 
   it('generates valid GAMING builds for AMD and INTEL platforms within budget', () => {
@@ -954,10 +996,16 @@ describe('AutoBuildEngine', () => {
     }
   });
 
-  it('throws structured INSUFFICIENT_CATALOG error when a required category is missing', () => {
+  it('throws structured INSUFFICIENT_CATALOG error with Ukrainian category label when a required category is missing', () => {
     const noPsus = fixtureCatalog.filter((p) => p.categorySlug !== 'psu');
-    expect(() =>
-      generateAutoBuild(noPsus, { budget: 50000, purpose: 'GAMING', platform: 'ANY' }),
-    ).toThrow(AutoBuildError);
+    try {
+      generateAutoBuild(noPsus, { budget: 50000, purpose: 'GAMING', platform: 'ANY' });
+      expect.unreachable('Expected AutoBuildError');
+    } catch (err) {
+      expect(err).toBeInstanceOf(AutoBuildError);
+      const abErr = err as AutoBuildError;
+      expect(abErr.code).toBe('INSUFFICIENT_CATALOG');
+      expect(abErr.message).toContain('Блоки живлення');
+    }
   });
 });

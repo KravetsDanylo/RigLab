@@ -34,8 +34,8 @@ export function AdminProductsTab() {
 
   // Quick inline edit state for price/stock
   const [quickEditId, setQuickEditId] = useState<string | null>(null);
-  const [quickPrice, setQuickPrice] = useState(0);
-  const [quickStock, setQuickStock] = useState(0);
+  const [quickPrice, setQuickPrice] = useState('');
+  const [quickStock, setQuickStock] = useState('');
   const [savingQuick, setSavingQuick] = useState(false);
 
   useEffect(() => {
@@ -65,19 +65,34 @@ export function AdminProductsTab() {
 
   const startQuickEdit = (p: ProductDto) => {
     setQuickEditId(p.id);
-    setQuickPrice(p.price);
-    setQuickStock(p.stock);
+    setQuickPrice(String(p.price));
+    setQuickStock(String(p.stock));
   };
 
   const handleQuickSave = async (product: ProductDto) => {
     if (!token) return;
+    const parsedPrice = Number(quickPrice.trim());
+    const parsedStock = Number(quickStock.trim());
+
+    if (
+      quickPrice.trim().length === 0 ||
+      !Number.isFinite(parsedPrice) ||
+      parsedPrice < 1 ||
+      quickStock.trim().length === 0 ||
+      !Number.isFinite(parsedStock) ||
+      parsedStock < 0
+    ) {
+      pushToast('Вкажіть коректну ціну (від 1 ₴) та залишок (від 0 шт.)', 'warning');
+      return;
+    }
+
     setSavingQuick(true);
     try {
       const res = await adminApi.updateProduct(
         product.id,
         {
-          price: Math.max(1, Math.round(quickPrice)),
-          stock: Math.max(0, Math.round(quickStock)),
+          price: Math.round(parsedPrice),
+          stock: Math.round(parsedStock),
         },
         token,
       );
@@ -226,7 +241,7 @@ export function AdminProductsTab() {
                             type="number"
                             min={1}
                             value={quickPrice}
-                            onChange={(e) => setQuickPrice(Number(e.target.value))}
+                            onChange={(e) => setQuickPrice(e.target.value)}
                             className="w-24 rounded-md border border-indigo-400 bg-white px-2 py-1 text-right text-xs font-semibold tabular-nums dark:bg-slate-950"
                             aria-label="Швидке редагування ціни"
                           />
@@ -248,7 +263,7 @@ export function AdminProductsTab() {
                             type="number"
                             min={0}
                             value={quickStock}
-                            onChange={(e) => setQuickStock(Number(e.target.value))}
+                            onChange={(e) => setQuickStock(e.target.value)}
                             className="w-16 rounded-md border border-indigo-400 bg-white px-2 py-1 text-right text-xs font-semibold tabular-nums dark:bg-slate-950"
                             aria-label="Швидке редагування залишку"
                           />
@@ -304,7 +319,7 @@ export function AdminProductsTab() {
                                   setModalOpen(true);
                                 }}
                                 aria-label={`Редагувати ${product.name}`}
-                                title="Повне редагування товару та specs"
+                                title="Повне редагування товару та характеристик"
                                 className="px-2"
                               >
                                 <Pencil className="h-3.5 w-3.5" />

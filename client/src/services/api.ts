@@ -1,5 +1,6 @@
 import type {
   AdminAnalyticsDto,
+  ApiErrorResponse,
   ApiMeta,
   AuthResponseDto,
   AutoBuildRequestDto,
@@ -20,7 +21,7 @@ import type {
   SavedBuildDto,
   UserDto,
 } from '@riglab/shared';
-import { apiRequest } from './apiClient';
+import { ApiClientError, apiRequest, extractErrorMessage } from './apiClient';
 
 function toQueryString(params: Record<string, string | number | boolean | undefined | null>): string {
   const sp = new URLSearchParams();
@@ -179,7 +180,15 @@ export const adminApi = {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (!response.ok) {
-      throw new Error('Не вдалося сформувати CSV-звіт');
+      const payload = (await response.json().catch(() => null)) as ApiErrorResponse | null;
+      const errorBody = payload && 'error' in payload ? payload.error : null;
+      const code = errorBody?.code ?? 'HTTP_ERROR';
+      const message = extractErrorMessage(
+        errorBody?.message ?? 'Не вдалося сформувати CSV-звіт',
+        code,
+        errorBody?.details,
+      );
+      throw new ApiClientError(response.status, code, message, errorBody?.details);
     }
     return response.blob();
   },

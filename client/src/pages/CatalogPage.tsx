@@ -211,10 +211,30 @@ export function CatalogPage() {
   };
 
   const applyPriceRange = () => {
+    const parseNonNegativeInt = (raw: string): number | null => {
+      const trimmed = raw.trim();
+      if (!trimmed) return null;
+      const num = Number(trimmed);
+      if (!Number.isFinite(num)) return null;
+      return Math.max(0, Math.round(num));
+    };
+
+    const parsedMin = parseNonNegativeInt(minPriceInput);
+    const parsedMax = parseNonNegativeInt(maxPriceInput);
+
+    let finalMin = parsedMin;
+    let finalMax = parsedMax;
+    if (finalMin !== null && finalMax !== null && finalMin > finalMax) {
+      [finalMin, finalMax] = [finalMax, finalMin];
+    }
+
+    setMinPriceInput(finalMin !== null ? String(finalMin) : '');
+    setMaxPriceInput(finalMax !== null ? String(finalMax) : '');
+
     updateParams((next) => {
-      if (minPriceInput.trim()) next.set('minPrice', minPriceInput.trim());
+      if (finalMin !== null) next.set('minPrice', String(finalMin));
       else next.delete('minPrice');
-      if (maxPriceInput.trim()) next.set('maxPrice', maxPriceInput.trim());
+      if (finalMax !== null) next.set('maxPrice', String(finalMax));
       else next.delete('maxPrice');
     });
   };

@@ -74,7 +74,11 @@ export function AutoBuildModal({ open, onClose }: AutoBuildModalProps) {
   const [purpose, setPurpose] = useState<AutoBuildPurpose>('GAMING');
   const [platform, setPlatform] = useState<PlatformPreference>('ANY');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<{ message: string; minimumBudget?: number } | null>(null);
+  const [error, setError] = useState<{
+    code?: string;
+    message: string;
+    minimumBudget?: number;
+  } | null>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -107,6 +111,7 @@ export function AutoBuildModal({ open, onClose }: AutoBuildModalProps) {
       if (err instanceof ApiClientError) {
         const details = err.details as { minimumBudget?: number } | undefined;
         setError({
+          code: err.code,
           message: err.message,
           minimumBudget: typeof details?.minimumBudget === 'number' ? details.minimumBudget : undefined,
         });
@@ -288,7 +293,11 @@ export function AutoBuildModal({ open, onClose }: AutoBuildModalProps) {
             <div className="flex items-start gap-2.5">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <div className="flex-1">
-                <p className="font-semibold">Недостатньо бюджету для повної сумісної збірки</p>
+                <p className="font-semibold">
+                  {error.code === 'INSUFFICIENT_BUDGET'
+                    ? 'Недостатньо бюджету для повної сумісної збірки'
+                    : 'Не вдалося виконати автопідбір'}
+                </p>
                 <p className="mt-1 text-xs leading-relaxed">{error.message}</p>
                 {error.minimumBudget !== undefined && (
                   <Button
