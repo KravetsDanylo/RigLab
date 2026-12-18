@@ -323,17 +323,21 @@ export function ProductFormModal({
               required
             />
             <div className="sm:col-span-2">
-              <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <span className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">
                 Підтримка ОЗП
               </span>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 {ALL_MEMORY_TYPES.map((mem) => {
                   const checked = s.memorySupport.includes(mem);
                   return (
-                    <label key={mem} className="flex cursor-pointer items-center gap-1.5 text-sm">
+                    <label
+                      key={mem}
+                      className="flex cursor-pointer items-center gap-2 text-sm text-[var(--text-primary)]"
+                    >
                       <input
                         type="checkbox"
                         checked={checked}
+                        className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
                         onChange={() => {
                           const next = checked
                             ? s.memorySupport.filter((m) => m !== mem)
@@ -341,16 +345,17 @@ export function ProductFormModal({
                           if (next.length > 0) updateSpecsField('memorySupport', next);
                         }}
                       />
-                      {mem}
+                      <span className="font-mono text-xs">{mem}</span>
                     </label>
                   );
                 })}
               </div>
             </div>
-            <label className="flex cursor-pointer items-center gap-2 self-end pb-2 text-sm">
+            <label className="flex cursor-pointer items-center gap-2 self-end pb-2 text-sm text-[var(--text-primary)]">
               <input
                 type="checkbox"
                 checked={s.hasIntegratedGpu}
+                className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
                 onChange={(e) => updateSpecsField('hasIntegratedGpu', e.target.checked)}
               />
               Вбудована графіка (iGPU)
@@ -630,17 +635,21 @@ export function ProductFormModal({
         return (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="sm:col-span-3">
-              <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <span className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">
                 Підтримувані форм-фактори плат
               </span>
               <div className="flex flex-wrap gap-3">
                 {ALL_FORM_FACTORS.map((ff) => {
                   const checked = s.supportedFormFactors.includes(ff);
                   return (
-                    <label key={ff} className="flex cursor-pointer items-center gap-1.5 text-sm">
+                    <label
+                      key={ff}
+                      className="flex cursor-pointer items-center gap-2 text-sm text-[var(--text-primary)]"
+                    >
                       <input
                         type="checkbox"
                         checked={checked}
+                        className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
                         onChange={() => {
                           const next = checked
                             ? s.supportedFormFactors.filter((f) => f !== ff)
@@ -648,7 +657,7 @@ export function ProductFormModal({
                           if (next.length > 0) updateSpecsField('supportedFormFactors', next);
                         }}
                       />
-                      {ff}
+                      <span className="font-mono text-xs">{ff}</span>
                     </label>
                   );
                 })}
@@ -753,17 +762,21 @@ export function ProductFormModal({
               required
             />
             <div className="sm:col-span-3">
-              <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <span className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">
                 Підтримувані сокети
               </span>
               <div className="flex flex-wrap gap-3">
                 {COMMON_SOCKETS.map((sock) => {
                   const checked = s.supportedSockets.includes(sock);
                   return (
-                    <label key={sock} className="flex cursor-pointer items-center gap-1.5 text-sm">
+                    <label
+                      key={sock}
+                      className="flex cursor-pointer items-center gap-2 text-sm text-[var(--text-primary)]"
+                    >
                       <input
                         type="checkbox"
                         checked={checked}
+                        className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
                         onChange={() => {
                           const next = checked
                             ? s.supportedSockets.filter((item) => item !== sock)
@@ -771,7 +784,7 @@ export function ProductFormModal({
                           if (next.length > 0) updateSpecsField('supportedSockets', next);
                         }}
                       />
-                      {sock}
+                      <span className="font-mono text-xs">{sock}</span>
                     </label>
                   );
                 })}
@@ -874,18 +887,31 @@ export function ProductFormModal({
             required
           />
 
-          <div className="sm:col-span-2">
-            <Select
-              label="Зображення (локальна студійна бібліотека)"
-              value={LOCAL_IMAGE_OPTIONS.some((o) => o.value === imageUrl) ? imageUrl : LOCAL_IMAGE_OPTIONS[0]!.value}
-              onChange={(e) => setImageUrl(e.target.value)}
-            >
-              {LOCAL_IMAGE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label} ({opt.value})
-                </option>
-              ))}
-            </Select>
+          <div className="flex items-end gap-3 sm:col-span-2">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-studio)] p-1">
+              <img
+                src={imageUrl}
+                alt="Попередній перегляд зображення"
+                className="h-full w-full object-contain mix-blend-multiply"
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <Select
+                label="Зображення (локальна студійна бібліотека)"
+                value={
+                  LOCAL_IMAGE_OPTIONS.some((o) => o.value === imageUrl)
+                    ? imageUrl
+                    : LOCAL_IMAGE_OPTIONS[0]!.value
+                }
+                onChange={(e) => setImageUrl(e.target.value)}
+              >
+                {LOCAL_IMAGE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label} ({opt.value})
+                  </option>
+                ))}
+              </Select>
+            </div>
           </div>
         </div>
 
@@ -893,7 +919,7 @@ export function ProductFormModal({
         <div>
           <label
             htmlFor="product-description"
-            className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+            className="mb-2 block text-sm font-medium text-[var(--text-secondary)]"
           >
             Опис товару (українською)
           </label>
@@ -905,37 +931,42 @@ export function ProductFormModal({
             maxLength={2000}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Короткий технічний опис комплектуючого..."
-            className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            placeholder="Короткий технічний опис комплектуючого"
+            className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-[border-color,box-shadow] duration-150 ease-[var(--ease-riglab)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
           />
         </div>
 
         {/* Dynamic Specs Box */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
-          <h3 className="mb-3 text-xs font-bold tracking-wider text-indigo-600 uppercase dark:text-indigo-400">
-            Специфікації категорії «{CATEGORY_LABELS_UK[categorySlug]}»
-          </h3>
+        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-4">
+          <div className="mb-4 flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
+            <h3 className="text-sm font-medium text-[var(--text-primary)]">
+              Специфікації категорії «{CATEGORY_LABELS_UK[categorySlug]}»
+            </h3>
+            <span className="font-mono text-xs leading-4 text-[var(--text-muted)]">
+              {categorySlug}
+            </span>
+          </div>
           {renderDynamicSpecsFields()}
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--text-secondary)]">
           <input
             type="checkbox"
             checked={isActive}
             onChange={(e) => setIsActive(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+            className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
           />
-          Товар активний та відображається у вітрині каталогу
+          <span>Товар активний та відображається у вітрині каталогу</span>
         </label>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-200">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div className="flex items-start gap-2 rounded-xl border border-[var(--danger-border)] bg-[var(--danger-soft)] p-3 text-xs leading-5 text-[var(--danger)]">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} />
             <span>{error}</span>
           </div>
         )}
 
-        <div className="flex justify-end gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+        <div className="flex justify-end gap-2 border-t border-[var(--border-hairline)] pt-4">
           <Button type="button" variant="ghost" onClick={onClose}>
             Скасувати
           </Button>
@@ -943,7 +974,7 @@ export function ProductFormModal({
             type="submit"
             variant="primary"
             loading={saving}
-            leftIcon={<Save className="h-4 w-4" />}
+            leftIcon={<Save className="h-4 w-4" strokeWidth={1.5} />}
           >
             {editingProduct ? 'Зберегти зміни' : 'Створити товар'}
           </Button>

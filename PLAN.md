@@ -66,7 +66,7 @@
 - [x] 2. Полірування Конфігуратора ПК (`/configurator`) і його модулів (`SlotPickerModal`, `BuildAnalyticsSidebar`, `AutoBuildModal`, `SaveBuildModal`).
 - [x] 3. Полірування Каталогу (`/catalog`), Картки товару (`/product/:id`) та Порівняння (`/compare`).
 - [x] 4. Полірування Кошика (`/cart`), Checkout (`/checkout`), Входу/Реєстрації (`/auth`) та Особистого кабінету (`/profile`).
-- [ ] 5. Полірування Адмін-панелі (`/admin`: `AdminAnalyticsTab`, `AdminOrdersTab`, `AdminProductsTab`, `ProductFormModal`) + фінальна перевірка Light/Dark тем і адаптивності (360px / 768px / 1280px).
+- [x] 5. Полірування Адмін-панелі (`/admin`: `AdminAnalyticsTab`, `AdminOrdersTab`, `AdminProductsTab`, `ProductFormModal`) + фінальна перевірка Light/Dark тем і адаптивності (360px / 768px / 1280px).
 
 ## Етап 7: Друковані звітні форми (`@media print`)
 - [ ] Налаштувати глобальні print-стилі А4 (`client/src/styles/print.css`).

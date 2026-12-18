@@ -1,20 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  AlertTriangle,
-  Banknote,
-  Download,
-  Printer,
-  RefreshCw,
-  ShoppingBag,
-  TrendingUp,
-} from 'lucide-react';
+import { AlertCircle, Download, Printer, RefreshCw } from 'lucide-react';
 import {
   Area,
   AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -23,6 +16,7 @@ import {
 import type { AdminAnalyticsDto } from '@riglab/shared';
 import { adminApi } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
+import { useThemeStore } from '../../store/themeStore';
 import { useToastStore } from '../../store/toastStore';
 import { formatUah } from '../../utils/formatters';
 import { StatusBadge } from '../common/StatusBadge';
@@ -31,8 +25,31 @@ import { Card } from '../ui/Card';
 import { Input } from '../ui/Input';
 import { Skeleton } from '../ui/Skeleton';
 
+interface RevenueTooltipProps {
+  active?: boolean;
+  label?: string | number;
+  payload?: ReadonlyArray<{ value?: number | string }>;
+  prefix?: string;
+}
+
+function RevenueTooltip({ active, label, payload, prefix }: RevenueTooltipProps) {
+  if (!active || !payload || payload.length === 0) return null;
+  const amount = Number(payload[0]?.value ?? 0);
+  const title = prefix ? `${prefix}: ${String(label ?? '')}` : String(label ?? '');
+
+  return (
+    <div className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 [box-shadow:var(--shadow-float)]">
+      <p className="font-mono text-xs leading-4 text-[var(--text-muted)]">{title}</p>
+      <p className="mt-1 font-mono text-sm leading-5 font-medium tabular-nums text-[var(--text-primary)]">
+        {formatUah(amount)}
+      </p>
+    </div>
+  );
+}
+
 export function AdminAnalyticsTab() {
   const token = useAuthStore((s) => s.token);
+  const theme = useThemeStore((s) => s.theme);
   const pushToast = useToastStore((s) => s.push);
 
   const [fromDate, setFromDate] = useState('');
@@ -100,6 +117,25 @@ export function AdminAnalyticsTab() {
     }
   };
 
+  const rankedCategories = useMemo(
+    () => (data ? [...data.revenueByCategory].sort((a, b) => b.revenue - a.revenue) : []),
+    [data],
+  );
+
+  const isDark = theme === 'dark';
+  const chartColors = {
+    accent: isDark ? '#3b82f6' : '#1d4ed8',
+    neutralBar: isDark ? '#2b3446' : '#cbd5e1',
+    grid: isDark ? 'rgba(238, 241, 246, 0.08)' : 'rgba(17, 22, 31, 0.08)',
+    tick: isDark ? '#7c8598' : '#667085',
+    categoryLabel: isDark ? '#a0a8b8' : '#475467',
+    dotRing: isDark ? '#131720' : '#ffffff',
+    cursorFill: isDark ? 'rgba(238, 241, 246, 0.05)' : 'rgba(17, 22, 31, 0.04)',
+  };
+
+  const formatAxisK = (val: number) =>
+    val >= 1000 ? `${Math.round(val / 1000)} тис.` : String(val);
+
   const printQuery = new URLSearchParams();
   if (fromDate) printQuery.set('from', fromDate);
   if (toDate) printQuery.set('to', toDate);
@@ -108,7 +144,10 @@ export function AdminAnalyticsTab() {
   return (
     <div className="space-y-6">
       {/* Toolbar: date range + export/print */}
-      <Card padding="sm" className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+      <Card
+        padding="sm"
+        className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"
+      >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:items-end">
           <div className="w-full lg:w-44">
             <Input
@@ -126,12 +165,12 @@ export function AdminAnalyticsTab() {
               onChange={(e) => setToDate(e.target.value)}
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-1">
             <Button
-              variant="secondary"
+              variant="outline"
               size="md"
               onClick={handleApplyRange}
-              leftIcon={<RefreshCw className="h-4 w-4" />}
+              leftIcon={<RefreshCw className="h-4 w-4" strokeWidth={1.5} />}
             >
               Застосувати
             </Button>
@@ -149,12 +188,16 @@ export function AdminAnalyticsTab() {
             size="md"
             loading={downloadingCsv}
             onClick={handleDownloadCsv}
-            leftIcon={<Download className="h-4 w-4" />}
+            leftIcon={<Download className="h-4 w-4" strokeWidth={1.5} />}
           >
             Експорт CSV (Excel)
           </Button>
           <Link to={printHref}>
-            <Button variant="primary" size="md" leftIcon={<Printer className="h-4 w-4" />}>
+            <Button
+              variant="primary"
+              size="md"
+              leftIcon={<Printer className="h-4 w-4" strokeWidth={1.5} />}
+            >
               Друк звіту (A4)
             </Button>
           </Link>
@@ -162,130 +205,174 @@ export function AdminAnalyticsTab() {
       </Card>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-200">
-          {error}
-        </div>
+        <Card className="border-[var(--danger-border)] bg-[var(--danger-soft)]">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3 text-[var(--danger)]">
+              <AlertCircle className="h-5 w-5 shrink-0" strokeWidth={1.5} />
+              <p className="text-sm font-medium">{error}</p>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleApplyRange}
+              leftIcon={<RefreshCw className="h-4 w-4" strokeWidth={1.5} />}
+            >
+              Спробувати ще раз
+            </Button>
+          </div>
+        </Card>
       )}
 
       {loading || !data ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} padding="md">
-              <Skeleton className="h-4 w-28" />
-              <Skeleton className="mt-3 h-8 w-36" />
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Card key={i} padding="md">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="mt-3 h-7 w-36" />
+                <Skeleton className="mt-2 h-4 w-32" />
+              </Card>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <Card padding="md" className="lg:col-span-7">
+              <Skeleton className="h-5 w-52" />
+              <Skeleton className="mt-4 h-72 w-full" />
             </Card>
-          ))}
+            <Card padding="md" className="lg:col-span-5">
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="mt-4 h-72 w-full" />
+            </Card>
+          </div>
         </div>
       ) : (
         <>
-          {/* KPI Cards */}
+          {/* KPI Cards — quiet numeric strip */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card padding="md" className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold text-slate-500 uppercase dark:text-slate-400">
-                  Загальна виручка
-                </p>
-                <p className="mt-2 text-2xl font-extrabold tabular-nums text-slate-900 dark:text-slate-50">
-                  {formatUah(data.kpi.totalRevenue)}
-                </p>
-                <p className="mt-1 text-xs text-slate-400">без скасованих замовлень</p>
-              </div>
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
-                <Banknote className="h-5 w-5" />
-              </div>
+            <Card padding="md" className="flex flex-col justify-between">
+              <p className="text-xs leading-4 text-[var(--text-secondary)]">Загальна виручка</p>
+              <p className="mt-3 font-mono text-2xl leading-none font-medium tracking-[-0.02em] tabular-nums text-[var(--text-primary)]">
+                {formatUah(data.kpi.totalRevenue)}
+              </p>
+              <p className="mt-2 text-xs leading-4 text-[var(--text-muted)]">
+                Без скасованих замовлень
+              </p>
             </Card>
 
-            <Card padding="md" className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold text-slate-500 uppercase dark:text-slate-400">
-                  Активні замовлення
-                </p>
-                <p className="mt-2 text-2xl font-extrabold tabular-nums text-slate-900 dark:text-slate-50">
-                  {data.kpi.ordersCount}
-                </p>
-                <p className="mt-1 text-xs text-slate-400">за обраний період</p>
-              </div>
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400">
-                <ShoppingBag className="h-5 w-5" />
-              </div>
+            <Card padding="md" className="flex flex-col justify-between">
+              <p className="text-xs leading-4 text-[var(--text-secondary)]">Активні замовлення</p>
+              <p className="mt-3 font-mono text-2xl leading-none font-medium tracking-[-0.02em] tabular-nums text-[var(--text-primary)]">
+                {data.kpi.ordersCount}
+              </p>
+              <p className="mt-2 text-xs leading-4 text-[var(--text-muted)]">За обраний період</p>
             </Card>
 
-            <Card padding="md" className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold text-slate-500 uppercase dark:text-slate-400">
-                  Середній чек
-                </p>
-                <p className="mt-2 text-2xl font-extrabold tabular-nums text-slate-900 dark:text-slate-50">
-                  {formatUah(data.kpi.averageOrderValue)}
-                </p>
-                <p className="mt-1 text-xs text-slate-400">на одне замовлення</p>
-              </div>
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-400">
-                <TrendingUp className="h-5 w-5" />
-              </div>
+            <Card padding="md" className="flex flex-col justify-between">
+              <p className="text-xs leading-4 text-[var(--text-secondary)]">Середній чек</p>
+              <p className="mt-3 font-mono text-2xl leading-none font-medium tracking-[-0.02em] tabular-nums text-[var(--text-primary)]">
+                {formatUah(data.kpi.averageOrderValue)}
+              </p>
+              <p className="mt-2 text-xs leading-4 text-[var(--text-muted)]">На одне замовлення</p>
             </Card>
 
-            <Card padding="md" className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold text-slate-500 uppercase dark:text-slate-400">
-                  Критичні залишки
-                </p>
-                <p className="mt-2 text-2xl font-extrabold tabular-nums text-slate-900 dark:text-slate-50">
-                  {data.kpi.lowStockCount}
-                </p>
-                <p className="mt-1 text-xs text-slate-400">товарів із залишком ≤ 3 шт.</p>
+            <Card padding="md" className="flex flex-col justify-between">
+              <div className="flex items-center gap-2">
+                {data.kpi.lowStockCount > 0 && (
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--warning)]"
+                    aria-hidden="true"
+                  />
+                )}
+                <p className="text-xs leading-4 text-[var(--text-secondary)]">Критичні залишки</p>
               </div>
-              <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                  data.kpi.lowStockCount > 0
-                    ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400'
-                    : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+              <p
+                className={`mt-3 font-mono text-2xl leading-none font-medium tracking-[-0.02em] tabular-nums ${
+                  data.kpi.lowStockCount > 0 ? 'text-[var(--warning)]' : 'text-[var(--text-primary)]'
                 }`}
               >
-                <AlertTriangle className="h-5 w-5" />
-              </div>
+                {data.kpi.lowStockCount}
+              </p>
+              <p className="mt-2 text-xs leading-4 text-[var(--text-muted)]">
+                Товарів із залишком ≤ 3 шт.
+              </p>
             </Card>
           </div>
 
-          {/* Charts */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <Card padding="md">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                Динаміка виручки по датах (₴)
-              </h3>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                Сума підтверджених та виконаних замовлень за днями
-              </p>
-              <div className="mt-4 h-72 w-full">
+          {/* Charts — primary trend (7 cols) + ranked categories (5 cols) */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <Card padding="md" className="min-w-0 lg:col-span-7">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <h2 className="text-base leading-6 font-medium text-[var(--text-primary)]">
+                    Динаміка виручки по датах
+                  </h2>
+                  <p className="mt-1 text-xs leading-4 text-[var(--text-secondary)]">
+                    Сума підтверджених і виконаних замовлень за днями
+                  </p>
+                </div>
+                <span className="font-mono text-xs leading-4 text-[var(--text-muted)]">₴ / день</span>
+              </div>
+
+              <div className="mt-4 h-72 w-full sm:h-80">
                 {data.salesByDate.length === 0 ? (
-                  <div className="flex h-full items-center justify-center text-sm text-slate-400">
+                  <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-[var(--border-hairline)] text-sm text-[var(--text-muted)]">
                     Немає даних про продажі за обраний період
                   </div>
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={data.salesByDate} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                    <AreaChart
+                      data={data.salesByDate}
+                      margin={{ top: 8, right: 24, left: 0, bottom: 0 }}
+                    >
                       <defs>
                         <linearGradient id="riglabRevenueFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.35} />
-                          <stop offset="95%" stopColor="#4f46e5" stopOpacity={0.02} />
+                          <stop
+                            offset="0%"
+                            stopColor={chartColors.accent}
+                            stopOpacity={isDark ? 0.22 : 0.14}
+                          />
+                          <stop offset="100%" stopColor={chartColors.accent} stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.25} />
-                      <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                      <CartesianGrid vertical={false} stroke={chartColors.grid} strokeDasharray="3 3" />
+                      <XAxis
+                        dataKey="date"
+                        axisLine={false}
+                        tickLine={false}
+                        minTickGap={24}
+                        tick={{
+                          fontSize: 12,
+                          fill: chartColors.tick,
+                          fontFamily: 'var(--font-mono)',
+                        }}
+                      />
                       <YAxis
-                        tick={{ fontSize: 11 }}
-                        tickFormatter={(val: number) => `${Math.round(val / 1000)} тис.`}
+                        width={56}
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{
+                          fontSize: 12,
+                          fill: chartColors.tick,
+                          fontFamily: 'var(--font-mono)',
+                        }}
+                        tickFormatter={formatAxisK}
                       />
                       <Tooltip
-                        formatter={(value) => [formatUah(Number(value ?? 0)), 'Виручка']}
-                        labelFormatter={(label) => `Дата: ${String(label)}`}
+                        cursor={{ stroke: chartColors.grid, strokeWidth: 1 }}
+                        content={<RevenueTooltip prefix="Дата" />}
                       />
                       <Area
                         type="monotone"
                         dataKey="revenue"
-                        stroke="#4f46e5"
-                        strokeWidth={2.5}
+                        stroke={chartColors.accent}
+                        strokeWidth={2}
                         fill="url(#riglabRevenueFill)"
+                        activeDot={{
+                          r: 4,
+                          fill: chartColors.accent,
+                          stroke: chartColors.dotRing,
+                          strokeWidth: 2,
+                        }}
                       />
                     </AreaChart>
                   </ResponsiveContainer>
@@ -293,40 +380,76 @@ export function AdminAnalyticsTab() {
               </div>
             </Card>
 
-            <Card padding="md">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                Виручка за категоріями комплектуючих (₴)
-              </h3>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                Розподіл продажів між 8 основними категоріями
-              </p>
-              <div className="mt-4 h-72 w-full">
-                {data.revenueByCategory.length === 0 ? (
-                  <div className="flex h-full items-center justify-center text-sm text-slate-400">
+            <Card padding="md" className="min-w-0 lg:col-span-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <h2 className="text-base leading-6 font-medium text-[var(--text-primary)]">
+                    Виручка за категоріями
+                  </h2>
+                  <p className="mt-1 text-xs leading-4 text-[var(--text-secondary)]">
+                    Рейтинг 8 категорій, лідер виділений акцентом
+                  </p>
+                </div>
+                <span className="font-mono text-xs leading-4 text-[var(--text-muted)]">₴</span>
+              </div>
+
+              <div className="mt-4 h-72 w-full sm:h-80">
+                {rankedCategories.length === 0 ? (
+                  <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-[var(--border-hairline)] text-sm text-[var(--text-muted)]">
                     Немає продажів по категоріях
                   </div>
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
-                      data={data.revenueByCategory}
-                      margin={{ top: 8, right: 12, left: 0, bottom: 24 }}
+                      data={rankedCategories}
+                      layout="vertical"
+                      margin={{ top: 4, right: 28, left: 0, bottom: 4 }}
+                      barCategoryGap="26%"
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.25} />
+                      <CartesianGrid
+                        horizontal={false}
+                        stroke={chartColors.grid}
+                        strokeDasharray="3 3"
+                      />
                       <XAxis
-                        dataKey="categoryNameUk"
-                        tick={{ fontSize: 10 }}
-                        angle={-20}
-                        textAnchor="end"
-                        interval={0}
+                        type="number"
+                        axisLine={false}
+                        tickLine={false}
+                        tickCount={4}
+                        tick={{
+                          fontSize: 12,
+                          fill: chartColors.tick,
+                          fontFamily: 'var(--font-mono)',
+                        }}
+                        tickFormatter={formatAxisK}
                       />
                       <YAxis
-                        tick={{ fontSize: 11 }}
-                        tickFormatter={(val: number) => `${Math.round(val / 1000)} тис.`}
+                        type="category"
+                        dataKey="categoryNameUk"
+                        width={144}
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{
+                          fontSize: 12,
+                          fill: chartColors.categoryLabel,
+                        }}
                       />
                       <Tooltip
-                        formatter={(value) => [formatUah(Number(value ?? 0)), 'Виручка']}
+                        cursor={{ fill: chartColors.cursorFill }}
+                        content={<RevenueTooltip />}
                       />
-                      <Bar dataKey="revenue" fill="#0ea5e9" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="revenue" radius={[0, 4, 4, 0]} maxBarSize={18}>
+                        {rankedCategories.map((entry, idx) => (
+                          <Cell
+                            key={entry.categorySlug}
+                            fill={
+                              idx === 0 && entry.revenue > 0
+                                ? chartColors.accent
+                                : chartColors.neutralBar
+                            }
+                          />
+                        ))}
+                      </Bar>
                     </BarChart>
                   </ResponsiveContainer>
                 )}
@@ -334,41 +457,55 @@ export function AdminAnalyticsTab() {
             </Card>
           </div>
 
-          {/* Bottom tables: Top Products & Low Stock */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <Card padding="md">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                Топ товарів за виручкою
-              </h3>
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full text-left text-xs">
+          {/* Bottom tables: Top Products (7 cols) & Low Stock (5 cols) */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <Card padding="md" className="min-w-0 lg:col-span-7">
+              <div className="flex items-baseline justify-between gap-2">
+                <h2 className="text-base leading-6 font-medium text-[var(--text-primary)]">
+                  Топ товарів за виручкою
+                </h2>
+                <span className="font-mono text-xs leading-4 tabular-nums text-[var(--text-muted)]">
+                  {data.topProducts.length} поз.
+                </span>
+              </div>
+
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[440px] text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                      <th className="py-2 pr-3 font-semibold">Товар</th>
-                      <th className="px-2 py-2 text-right font-semibold">Продано</th>
-                      <th className="py-2 pl-2 text-right font-semibold">Виручка</th>
+                    <tr className="border-b border-[var(--border-hairline)] text-xs text-[var(--text-secondary)]">
+                      <th className="py-2 pr-3 font-medium">Товар</th>
+                      <th className="px-3 py-2 text-right font-medium">Продано</th>
+                      <th className="py-2 pl-3 text-right font-medium">Виручка</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-[var(--border-hairline)]">
                     {data.topProducts.length === 0 ? (
                       <tr>
-                        <td colSpan={3} className="py-6 text-center text-slate-400">
+                        <td
+                          colSpan={3}
+                          className="py-8 text-center text-sm text-[var(--text-muted)]"
+                        >
                           Немає даних про реалізовані товари
                         </td>
                       </tr>
                     ) : (
                       data.topProducts.map((item) => (
-                        <tr key={item.productId}>
-                          <td className="py-2.5 pr-3">
-                            <div className="font-medium text-slate-900 dark:text-slate-100">
+                        <tr
+                          key={item.productId}
+                          className="transition-colors duration-150 hover:bg-[var(--bg-page)]"
+                        >
+                          <td className="py-3 pr-3">
+                            <div className="text-sm font-medium text-[var(--text-primary)]">
                               {item.name}
                             </div>
-                            <div className="font-mono text-[11px] text-slate-400">{item.sku}</div>
+                            <div className="mt-1 font-mono text-xs leading-4 text-[var(--text-muted)]">
+                              {item.sku}
+                            </div>
                           </td>
-                          <td className="px-2 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">
+                          <td className="px-3 py-3 text-right font-mono text-xs tabular-nums whitespace-nowrap text-[var(--text-secondary)]">
                             {item.unitsSold} шт.
                           </td>
-                          <td className="py-2.5 pl-2 text-right font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                          <td className="py-3 pl-3 text-right font-mono text-sm font-medium tabular-nums whitespace-nowrap text-[var(--text-primary)]">
                             {formatUah(item.revenue)}
                           </td>
                         </tr>
@@ -379,41 +516,53 @@ export function AdminAnalyticsTab() {
               </div>
             </Card>
 
-            <Card padding="md">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                  Критичні залишки на складі (≤ 3 шт.)
-                </h3>
+            <Card padding="md" className="min-w-0 lg:col-span-5">
+              <div className="flex items-baseline justify-between gap-2">
+                <h2 className="text-base leading-6 font-medium text-[var(--text-primary)]">
+                  Критичні залишки на складі
+                </h2>
+                <span className="font-mono text-xs leading-4 tabular-nums text-[var(--text-muted)]">
+                  ≤ 3 шт.
+                </span>
               </div>
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full text-left text-xs">
+
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[360px] text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                      <th className="py-2 pr-3 font-semibold">Товар</th>
-                      <th className="px-2 py-2 font-semibold">Категорія</th>
-                      <th className="py-2 pl-2 text-right font-semibold">Залишок</th>
+                    <tr className="border-b border-[var(--border-hairline)] text-xs text-[var(--text-secondary)]">
+                      <th className="py-2 pr-3 font-medium">Товар</th>
+                      <th className="px-2 py-2 font-medium">Категорія</th>
+                      <th className="py-2 pl-2 text-right font-medium">Залишок</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-[var(--border-hairline)]">
                     {data.lowStockProducts.length === 0 ? (
                       <tr>
-                        <td colSpan={3} className="py-6 text-center text-emerald-600 dark:text-emerald-400">
+                        <td
+                          colSpan={3}
+                          className="py-8 text-center text-sm text-[var(--positive)]"
+                        >
                           Усі активні позиції мають достатній складський запас
                         </td>
                       </tr>
                     ) : (
                       data.lowStockProducts.map((item) => (
-                        <tr key={item.id}>
-                          <td className="py-2.5 pr-3">
-                            <div className="font-medium text-slate-900 dark:text-slate-100">
+                        <tr
+                          key={item.id}
+                          className="transition-colors duration-150 hover:bg-[var(--bg-page)]"
+                        >
+                          <td className="py-3 pr-3">
+                            <div className="text-sm font-medium text-[var(--text-primary)]">
                               {item.name}
                             </div>
-                            <div className="font-mono text-[11px] text-slate-400">{item.sku}</div>
+                            <div className="mt-1 font-mono text-xs leading-4 text-[var(--text-muted)]">
+                              {item.sku}
+                            </div>
                           </td>
-                          <td className="px-2 py-2.5 text-slate-600 dark:text-slate-400">
+                          <td className="px-2 py-3 text-xs text-[var(--text-secondary)]">
                             {item.categoryNameUk}
                           </td>
-                          <td className="py-2.5 pl-2 text-right">
+                          <td className="py-3 pl-2 text-right whitespace-nowrap">
                             <StatusBadge kind="stock" stock={item.stock} showCount />
                           </td>
                         </tr>

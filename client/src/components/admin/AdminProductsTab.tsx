@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import {
+  AlertCircle,
+  Boxes,
+  Check,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
 import {
   CATEGORY_LABELS_UK,
   CATEGORY_SLUGS,
@@ -10,6 +20,7 @@ import { adminApi } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
 import { useToastStore } from '../../store/toastStore';
 import { formatUah } from '../../utils/formatters';
+import { EmptyState } from '../common/EmptyState';
 import { StatusBadge } from '../common/StatusBadge';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -25,6 +36,7 @@ export function AdminProductsTab() {
 
   const [products, setProducts] = useState<ProductDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<CategorySlug | ''>('');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -46,6 +58,7 @@ export function AdminProductsTab() {
   const fetchProducts = useCallback(async () => {
     if (!token) return;
     setLoading(true);
+    setError(null);
     try {
       const res = await adminApi.listProducts(token, {
         category: categoryFilter || undefined,
@@ -53,7 +66,9 @@ export function AdminProductsTab() {
       });
       setProducts(res.data);
     } catch (err: unknown) {
-      pushToast(err instanceof Error ? err.message : 'Не вдалося завантажити товари', 'error');
+      const msg = err instanceof Error ? err.message : 'Не вдалося завантажити товари';
+      setError(msg);
+      pushToast(msg, 'error');
     } finally {
       setLoading(false);
     }
@@ -132,17 +147,22 @@ export function AdminProductsTab() {
     }
   };
 
+  const hasFilters = Boolean(categoryFilter || debouncedSearch);
+
   return (
     <div className="space-y-4">
       {/* Filter toolbar */}
-      <Card padding="sm" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <Card
+        padding="sm"
+        className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+      >
         <div className="flex flex-1 flex-col gap-3 sm:flex-row">
           <div className="flex-1">
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Пошук за назвою, брендом або SKU..."
-              leftIcon={<Search className="h-4 w-4" />}
+              placeholder="Пошук за назвою, брендом або SKU"
+              leftIcon={<Search className="h-4 w-4" strokeWidth={1.5} />}
               aria-label="Пошук товару в адмін-панелі"
             />
           </div>
@@ -169,183 +189,244 @@ export function AdminProductsTab() {
             setEditingProduct(null);
             setModalOpen(true);
           }}
-          leftIcon={<Plus className="h-4 w-4" />}
+          leftIcon={<Plus className="h-4 w-4" strokeWidth={1.5} />}
         >
           Додати товар
         </Button>
       </Card>
 
+      {error && (
+        <Card className="border-[var(--danger-border)] bg-[var(--danger-soft)]">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3 text-[var(--danger)]">
+              <AlertCircle className="h-5 w-5 shrink-0" strokeWidth={1.5} />
+              <p className="text-sm font-medium">{error}</p>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void fetchProducts()}
+              leftIcon={<RefreshCw className="h-4 w-4" strokeWidth={1.5} />}
+            >
+              Спробувати ще раз
+            </Button>
+          </div>
+        </Card>
+      )}
+
       {/* Products table */}
-      <Card padding="none" className="overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500 uppercase dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Товар</th>
-                <th className="px-3 py-3 font-semibold">Категорія</th>
-                <th className="px-3 py-3 text-right font-semibold">Ціна</th>
-                <th className="px-3 py-3 text-right font-semibold">Залишок</th>
-                <th className="px-3 py-3 text-center font-semibold">Статус</th>
-                <th className="px-4 py-3 text-right font-semibold">Дії</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-              {loading ? (
-                Array.from({ length: 6 }).map((_, idx) => (
-                  <tr key={idx}>
-                    <td colSpan={6} className="px-4 py-3">
-                      <Skeleton className="h-9 w-full" />
-                    </td>
-                  </tr>
-                ))
-              ) : products.length === 0 ? (
+      {!loading && !error && products.length === 0 ? (
+        <EmptyState
+          icon={<Boxes className="h-5 w-5" strokeWidth={1.5} />}
+          title="Товарів не знайдено"
+          description={
+            hasFilters
+              ? 'За заданим пошуковим запитом або категорією позицій немає'
+              : 'У каталозі ще немає комплектуючих'
+          }
+          action={
+            hasFilters ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSearch('');
+                  setCategoryFilter('');
+                }}
+              >
+                Скинути фільтри
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setEditingProduct(null);
+                  setModalOpen(true);
+                }}
+                leftIcon={<Plus className="h-4 w-4" strokeWidth={1.5} />}
+              >
+                Додати товар
+              </Button>
+            )
+          }
+        />
+      ) : (
+        <Card padding="none" className="overflow-hidden">
+          {!loading && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 text-xs leading-4 text-[var(--text-muted)]">
+              <span className="font-mono tabular-nums">Показано {products.length} поз.</span>
+              <span>Натисніть на ціну або залишок для швидкого редагування</span>
+            </div>
+          )}
+
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[700px] text-left text-sm">
+              <thead className="border-b border-[var(--border-hairline)] bg-[var(--bg-page)] text-xs text-[var(--text-secondary)]">
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-slate-400">
-                    Товарів за заданим фільтром не знайдено
-                  </td>
+                  <th className="px-4 py-3 font-medium">Товар</th>
+                  <th className="px-3 py-3 font-medium">Категорія</th>
+                  <th className="px-3 py-3 text-right font-medium">Ціна</th>
+                  <th className="px-3 py-3 text-right font-medium">Залишок</th>
+                  <th className="px-3 py-3 text-center font-medium">Статус</th>
+                  <th className="px-4 py-3 text-right font-medium">Дії</th>
                 </tr>
-              ) : (
-                products.map((product) => {
-                  const isQuickEditing = quickEditId === product.id;
+              </thead>
+              <tbody className="divide-y divide-[var(--border-hairline)]">
+                {loading
+                  ? Array.from({ length: 6 }).map((_, idx) => (
+                      <tr key={idx}>
+                        <td colSpan={6} className="px-4 py-3">
+                          <Skeleton className="h-10 w-full" />
+                        </td>
+                      </tr>
+                    ))
+                  : products.map((product) => {
+                      const isQuickEditing = quickEditId === product.id;
 
-                  return (
-                    <tr
-                      key={product.id}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30"
-                    >
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <img
-                            src={product.imageUrl}
-                            alt={product.name}
-                            className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 bg-slate-50 object-contain p-1 dark:border-slate-800 dark:bg-slate-800"
-                          />
-                          <div className="min-w-0">
-                            <div className="max-w-xs truncate font-semibold text-slate-900 dark:text-slate-100">
-                              {product.name}
+                      return (
+                        <tr
+                          key={product.id}
+                          className={`transition-colors duration-150 ${
+                            isQuickEditing
+                              ? 'bg-[var(--accent-soft)]'
+                              : 'hover:bg-[var(--bg-page)]'
+                          }`}
+                        >
+                          <td className="px-4 py-3">
+                            <div className="flex items-center gap-3">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-studio)] p-1">
+                                <img
+                                  src={product.imageUrl}
+                                  alt={product.name}
+                                  loading="lazy"
+                                  className="h-full w-full object-contain mix-blend-multiply"
+                                />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="max-w-xs truncate text-sm font-medium text-[var(--text-primary)]">
+                                  {product.name}
+                                </div>
+                                <div className="mt-1 font-mono text-xs leading-4 text-[var(--text-muted)]">
+                                  {product.sku} · {product.brand}
+                                </div>
+                              </div>
                             </div>
-                            <div className="font-mono text-[11px] text-slate-400">
-                              {product.sku} · {product.brand}
+                          </td>
+
+                          <td className="px-3 py-3 text-xs text-[var(--text-secondary)]">
+                            {product.categoryNameUk}
+                          </td>
+
+                          <td className="px-3 py-3 text-right whitespace-nowrap">
+                            {isQuickEditing ? (
+                              <input
+                                type="number"
+                                min={1}
+                                value={quickPrice}
+                                onChange={(e) => setQuickPrice(e.target.value)}
+                                className="h-8 w-24 rounded-lg border border-[var(--accent)] bg-[var(--bg-surface)] px-2 text-right font-mono text-xs font-medium tabular-nums text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
+                                aria-label="Швидке редагування ціни"
+                              />
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => startQuickEdit(product)}
+                                title="Натисніть для швидкого редагування ціни та залишку"
+                                className="rounded font-mono text-sm font-medium tabular-nums text-[var(--text-primary)] underline decoration-dashed decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-150 hover:text-[var(--accent-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer"
+                              >
+                                {formatUah(product.price)}
+                              </button>
+                            )}
+                          </td>
+
+                          <td className="px-3 py-3 text-right whitespace-nowrap">
+                            {isQuickEditing ? (
+                              <input
+                                type="number"
+                                min={0}
+                                value={quickStock}
+                                onChange={(e) => setQuickStock(e.target.value)}
+                                className="h-8 w-16 rounded-lg border border-[var(--accent)] bg-[var(--bg-surface)] px-2 text-right font-mono text-xs font-medium tabular-nums text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
+                                aria-label="Швидке редагування залишку"
+                              />
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => startQuickEdit(product)}
+                                title="Натисніть для швидкого редагування залишку"
+                                className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer"
+                              >
+                                <StatusBadge kind="stock" stock={product.stock} showCount />
+                              </button>
+                            )}
+                          </td>
+
+                          <td className="px-3 py-3 text-center whitespace-nowrap">
+                            <Badge tone={product.isActive ? 'emerald' : 'neutral'}>
+                              {product.isActive ? 'Активний' : 'Архів'}
+                            </Badge>
+                          </td>
+
+                          <td className="px-4 py-3 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1">
+                              {isQuickEditing ? (
+                                <>
+                                  <Button
+                                    variant="primary"
+                                    size="sm"
+                                    loading={savingQuick}
+                                    onClick={() => handleQuickSave(product)}
+                                    aria-label="Зберегти ціну та залишок"
+                                    className="w-8 px-0"
+                                  >
+                                    <Check className="h-4 w-4" strokeWidth={1.5} />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setQuickEditId(null)}
+                                    aria-label="Скасувати швидке редагування"
+                                    className="w-8 px-0"
+                                  >
+                                    <X className="h-4 w-4" strokeWidth={1.5} />
+                                  </Button>
+                                </>
+                              ) : (
+                                <>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => {
+                                      setEditingProduct(product);
+                                      setModalOpen(true);
+                                    }}
+                                    aria-label={`Редагувати ${product.name}`}
+                                    title="Повне редагування товару та характеристик"
+                                    className="w-8 px-0 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                                  >
+                                    <Pencil className="h-4 w-4" strokeWidth={1.5} />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleDelete(product)}
+                                    aria-label={`Видалити ${product.name}`}
+                                    title="Видалити або деактивувати товар"
+                                    className="w-8 px-0 text-[var(--text-muted)] hover:text-[var(--danger)]"
+                                  >
+                                    <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+                                  </Button>
+                                </>
+                              )}
                             </div>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="px-3 py-3 text-xs text-slate-600 dark:text-slate-300">
-                        {product.categoryNameUk}
-                      </td>
-
-                      <td className="px-3 py-3 text-right">
-                        {isQuickEditing ? (
-                          <input
-                            type="number"
-                            min={1}
-                            value={quickPrice}
-                            onChange={(e) => setQuickPrice(e.target.value)}
-                            className="w-24 rounded-md border border-indigo-400 bg-white px-2 py-1 text-right text-xs font-semibold tabular-nums dark:bg-slate-950"
-                            aria-label="Швидке редагування ціни"
-                          />
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => startQuickEdit(product)}
-                            title="Натисніть для швидкого редагування ціни та залишку"
-                            className="font-semibold tabular-nums text-slate-900 underline decoration-dashed decoration-slate-300 underline-offset-4 hover:text-indigo-600 dark:text-slate-100 dark:decoration-slate-700 cursor-pointer"
-                          >
-                            {formatUah(product.price)}
-                          </button>
-                        )}
-                      </td>
-
-                      <td className="px-3 py-3 text-right">
-                        {isQuickEditing ? (
-                          <input
-                            type="number"
-                            min={0}
-                            value={quickStock}
-                            onChange={(e) => setQuickStock(e.target.value)}
-                            className="w-16 rounded-md border border-indigo-400 bg-white px-2 py-1 text-right text-xs font-semibold tabular-nums dark:bg-slate-950"
-                            aria-label="Швидке редагування залишку"
-                          />
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => startQuickEdit(product)}
-                            title="Натисніть для швидкого редагування залишку"
-                            className="cursor-pointer"
-                          >
-                            <StatusBadge kind="stock" stock={product.stock} showCount />
-                          </button>
-                        )}
-                      </td>
-
-                      <td className="px-3 py-3 text-center">
-                        <Badge tone={product.isActive ? 'emerald' : 'neutral'}>
-                          {product.isActive ? 'Активний' : 'Архів'}
-                        </Badge>
-                      </td>
-
-                      <td className="px-4 py-3 text-right">
-                        <div className="inline-flex items-center gap-1">
-                          {isQuickEditing ? (
-                            <>
-                              <Button
-                                variant="primary"
-                                size="sm"
-                                loading={savingQuick}
-                                onClick={() => handleQuickSave(product)}
-                                aria-label="Зберегти ціну та залишок"
-                                className="px-2"
-                              >
-                                <Check className="h-3.5 w-3.5" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setQuickEditId(null)}
-                                aria-label="Скасувати швидке редагування"
-                                className="px-2"
-                              >
-                                <X className="h-3.5 w-3.5" />
-                              </Button>
-                            </>
-                          ) : (
-                            <>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => {
-                                  setEditingProduct(product);
-                                  setModalOpen(true);
-                                }}
-                                aria-label={`Редагувати ${product.name}`}
-                                title="Повне редагування товару та характеристик"
-                                className="px-2"
-                              >
-                                <Pencil className="h-3.5 w-3.5" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleDelete(product)}
-                                aria-label={`Видалити ${product.name}`}
-                                title="Видалити / деактивувати товар"
-                                className="px-2 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </Button>
-                            </>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+                          </td>
+                        </tr>
+                      );
+                    })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
 
       <ProductFormModal
         open={modalOpen}

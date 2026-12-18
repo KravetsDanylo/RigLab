@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { BarChart3, Boxes, ClipboardList, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { BarChart3, Boxes, ClipboardList, ShieldAlert } from 'lucide-react';
 import { AdminAnalyticsTab } from '../components/admin/AdminAnalyticsTab';
 import { AdminOrdersTab } from '../components/admin/AdminOrdersTab';
 import { AdminProductsTab } from '../components/admin/AdminProductsTab';
 import { EmptyState } from '../components/common/EmptyState';
-import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { useAuthStore } from '../store/authStore';
 
@@ -22,11 +21,11 @@ export function AdminPage() {
 
   if (user.role !== 'ADMIN') {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+      <div className="mx-auto max-w-3xl">
         <EmptyState
-          icon={<ShieldAlert className="h-7 w-7" />}
+          icon={<ShieldAlert className="h-5 w-5" strokeWidth={1.5} />}
           title="Доступ заборонено (403)"
-          description="Панель адміністратора доступна лише обліковим записам із роллю ADMIN."
+          description="Панель адміністратора доступна лише обліковим записам із роллю ADMIN"
           action={
             <Link to="/">
               <Button variant="primary">Повернутися на головну</Button>
@@ -37,69 +36,74 @@ export function AdminPage() {
     );
   }
 
+  const tabClass = (active: boolean) =>
+    `inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium whitespace-nowrap transition-colors duration-150 ease-[var(--ease-riglab)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] sm:px-4 cursor-pointer ${
+      active
+        ? 'border-[var(--accent)] text-[var(--text-primary)]'
+        : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+    }`;
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <Badge tone="amber">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Панель адміністратора RigLab
-          </Badge>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-50">
+        <div className="min-w-0">
+          <div className="inline-flex items-center gap-2 text-xs leading-4 text-[var(--text-secondary)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+            <span className="font-mono">Адмін-панель · RigLab</span>
+          </div>
+          <h1 className="mt-2 text-2xl leading-tight font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-3xl">
             Управління магазином та аналітика
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Оперативний контроль продажів, складських залишків, каталогу комплектуючих та статусів
-            замовлень.
+          <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
+            Оперативний контроль продажів, складських залишків, каталогу комплектуючих і статусів
+            замовлень
           </p>
         </div>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="mt-6 flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800">
+      <div
+        role="tablist"
+        aria-label="Розділи панелі адміністратора"
+        className="flex items-center gap-2 overflow-x-auto border-b border-[var(--border-hairline)]"
+      >
         <button
           type="button"
+          role="tab"
+          aria-selected={tab === 'analytics'}
           onClick={() => setTab('analytics')}
-          className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-colors cursor-pointer ${
-            tab === 'analytics'
-              ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400'
-              : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-          }`}
+          className={tabClass(tab === 'analytics')}
         >
-          <BarChart3 className="h-4 w-4" />
-          Аналітика та звіти
+          <BarChart3 className="h-4 w-4 shrink-0 text-[var(--text-muted)]" strokeWidth={1.5} />
+          <span>Аналітика та звіти</span>
         </button>
 
         <button
           type="button"
+          role="tab"
+          aria-selected={tab === 'products'}
           onClick={() => setTab('products')}
-          className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-colors cursor-pointer ${
-            tab === 'products'
-              ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400'
-              : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-          }`}
+          className={tabClass(tab === 'products')}
         >
-          <Boxes className="h-4 w-4" />
-          Товари та склад
+          <Boxes className="h-4 w-4 shrink-0 text-[var(--text-muted)]" strokeWidth={1.5} />
+          <span>Товари та склад</span>
         </button>
 
         <button
           type="button"
+          role="tab"
+          aria-selected={tab === 'orders'}
           onClick={() => setTab('orders')}
-          className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-colors cursor-pointer ${
-            tab === 'orders'
-              ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400'
-              : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-          }`}
+          className={tabClass(tab === 'orders')}
         >
-          <ClipboardList className="h-4 w-4" />
-          Замовлення
+          <ClipboardList className="h-4 w-4 shrink-0 text-[var(--text-muted)]" strokeWidth={1.5} />
+          <span>Замовлення</span>
         </button>
       </div>
 
       {/* Tab Body */}
-      <div className="mt-6">
+      <div>
         {tab === 'analytics' && <AdminAnalyticsTab />}
         {tab === 'products' && <AdminProductsTab />}
         {tab === 'orders' && <AdminOrdersTab />}

@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, ChevronUp, Printer, Search } from 'lucide-react';
+import {
+  AlertCircle,
+  ChevronDown,
+  ChevronUp,
+  ClipboardList,
+  Printer,
+  RefreshCw,
+  Search,
+} from 'lucide-react';
 import {
   DELIVERY_METHOD_LABELS_UK,
   ORDER_STATUSES,
@@ -13,6 +21,7 @@ import { adminApi } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
 import { useToastStore } from '../../store/toastStore';
 import { formatDateTimeUk, formatUah } from '../../utils/formatters';
+import { EmptyState } from '../common/EmptyState';
 import { PriceDisplay } from '../common/PriceDisplay';
 import { StatusBadge } from '../common/StatusBadge';
 import { Badge } from '../ui/Badge';
@@ -28,6 +37,7 @@ export function AdminOrdersTab() {
 
   const [orders, setOrders] = useState<OrderDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<OrderStatus | ''>('');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -42,6 +52,7 @@ export function AdminOrdersTab() {
   const fetchOrders = useCallback(async () => {
     if (!token) return;
     setLoading(true);
+    setError(null);
     try {
       const res = await adminApi.listOrders(token, {
         status: statusFilter || undefined,
@@ -49,7 +60,9 @@ export function AdminOrdersTab() {
       });
       setOrders(res.data);
     } catch (err: unknown) {
-      pushToast(err instanceof Error ? err.message : 'Не вдалося завантажити замовлення', 'error');
+      const msg = err instanceof Error ? err.message : 'Не вдалося завантажити замовлення';
+      setError(msg);
+      pushToast(msg, 'error');
     } finally {
       setLoading(false);
     }
@@ -86,6 +99,8 @@ export function AdminOrdersTab() {
     }
   };
 
+  const hasFilters = Boolean(statusFilter || debouncedSearch);
+
   return (
     <div className="space-y-4">
       {/* Toolbar */}
@@ -94,8 +109,8 @@ export function AdminOrdersTab() {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Пошук за номером замовлення, ПІБ клієнта, email або телефоном..."
-            leftIcon={<Search className="h-4 w-4" />}
+            placeholder="Номер замовлення, ПІБ, email або телефон"
+            leftIcon={<Search className="h-4 w-4" strokeWidth={1.5} />}
             aria-label="Пошук замовлень"
           />
         </div>
@@ -115,6 +130,25 @@ export function AdminOrdersTab() {
         </div>
       </Card>
 
+      {error && (
+        <Card className="border-[var(--danger-border)] bg-[var(--danger-soft)]">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3 text-[var(--danger)]">
+              <AlertCircle className="h-5 w-5 shrink-0" strokeWidth={1.5} />
+              <p className="text-sm font-medium">{error}</p>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void fetchOrders()}
+              leftIcon={<RefreshCw className="h-4 w-4" strokeWidth={1.5} />}
+            >
+              Спробувати ще раз
+            </Button>
+          </div>
+        </Card>
+      )}
+
       {/* Orders List */}
       {loading ? (
         <div className="space-y-3">
@@ -124,10 +158,29 @@ export function AdminOrdersTab() {
             </Card>
           ))}
         </div>
-      ) : orders.length === 0 ? (
-        <Card padding="lg" className="text-center text-sm text-slate-500 dark:text-slate-400">
-          Замовлень за заданим фільтром не знайдено.
-        </Card>
+      ) : !error && orders.length === 0 ? (
+        <EmptyState
+          icon={<ClipboardList className="h-5 w-5" strokeWidth={1.5} />}
+          title="Замовлень не знайдено"
+          description={
+            hasFilters
+              ? 'За заданим пошуком або статусом замовлень немає'
+              : 'Нових замовлень у системі поки що немає'
+          }
+          action={
+            hasFilters ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSearch('');
+                  setStatusFilter('');
+                }}
+              >
+                Скинути фільтри
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
         <div className="space-y-3">
           {orders.map((order) => {
@@ -136,109 +189,123 @@ export function AdminOrdersTab() {
 
             return (
               <Card key={order.id} padding="none" className="overflow-hidden">
-                <div className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between">
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-bold text-slate-900 dark:text-slate-100">
+                      <span className="font-mono text-sm font-medium tabular-nums text-[var(--text-primary)]">
                         {order.orderNumber}
                       </span>
                       <StatusBadge kind="order" status={order.status} />
                       {order.includeAssembly && <Badge tone="indigo">+ Збірка ПК</Badge>}
-                      <span className="text-xs text-slate-400">
+                      <span className="font-mono text-xs leading-4 tabular-nums text-[var(--text-muted)]">
                         {formatDateTimeUk(order.createdAt)}
                       </span>
                     </div>
 
-                    <div className="text-xs text-slate-600 dark:text-slate-300">
-                      <strong>{order.customerName}</strong> · {order.customerPhone} ·{' '}
-                      {order.customerEmail}
+                    <div className="text-xs leading-5 text-[var(--text-secondary)]">
+                      <span className="font-medium text-[var(--text-primary)]">
+                        {order.customerName}
+                      </span>{' '}
+                      · <span className="font-mono tabular-nums">{order.customerPhone}</span> ·{' '}
+                      <span className="break-all">{order.customerEmail}</span>
                     </div>
 
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                    <div className="text-xs leading-5 text-[var(--text-muted)]">
                       {DELIVERY_METHOD_LABELS_UK[order.deliveryMethod]} ({order.deliveryAddress}) ·{' '}
                       {PAYMENT_METHOD_LABELS_UK[order.paymentMethod]}
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0">
+                  <div className="flex flex-col gap-3 border-t border-[var(--border-hairline)] pt-3 sm:flex-row sm:items-center sm:justify-between lg:shrink-0 lg:border-t-0 lg:pt-0">
                     <PriceDisplay amount={order.totalAmount} size="md" />
 
-                    <div className="w-44">
-                      <Select
-                        aria-label={`Змінити статус замовлення ${order.orderNumber}`}
-                        value={order.status}
-                        disabled={isCancelled || updatingId === order.id}
-                        onChange={(e) => handleStatusChange(order, e.target.value as OrderStatus)}
-                      >
-                        {ORDER_STATUSES.map((st) => (
-                          <option key={st} value={st}>
-                            {ORDER_STATUS_LABELS_UK[st]}
-                          </option>
-                        ))}
-                      </Select>
-                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="min-w-40 flex-1 sm:w-44 sm:flex-none">
+                        <Select
+                          aria-label={`Змінити статус замовлення ${order.orderNumber}`}
+                          value={order.status}
+                          disabled={isCancelled || updatingId === order.id}
+                          onChange={(e) => handleStatusChange(order, e.target.value as OrderStatus)}
+                        >
+                          {ORDER_STATUSES.map((st) => (
+                            <option key={st} value={st}>
+                              {ORDER_STATUS_LABELS_UK[st]}
+                            </option>
+                          ))}
+                        </Select>
+                      </div>
 
-                    <Link to={`/print/order/${order.id}`}>
+                      <Link to={`/print/order/${order.id}`}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          title="Друкувати накладну (A4)"
+                          aria-label={`Друкувати накладну ${order.orderNumber}`}
+                          className="w-8 px-0"
+                        >
+                          <Printer className="h-4 w-4" strokeWidth={1.5} />
+                        </Button>
+                      </Link>
+
                       <Button
-                        variant="outline"
+                        variant="ghost"
                         size="sm"
-                        title="Друкувати накладну (A4)"
-                        aria-label={`Друкувати накладну ${order.orderNumber}`}
-                        className="px-2.5"
+                        aria-expanded={isExpanded}
+                        onClick={() => setExpandedId(isExpanded ? null : order.id)}
+                        rightIcon={
+                          isExpanded ? (
+                            <ChevronUp className="h-4 w-4" strokeWidth={1.5} />
+                          ) : (
+                            <ChevronDown className="h-4 w-4" strokeWidth={1.5} />
+                          )
+                        }
                       >
-                        <Printer className="h-4 w-4" />
+                        Позиції ({order.items.length})
                       </Button>
-                    </Link>
-
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setExpandedId(isExpanded ? null : order.id)}
-                      rightIcon={
-                        isExpanded ? (
-                          <ChevronUp className="h-4 w-4" />
-                        ) : (
-                          <ChevronDown className="h-4 w-4" />
-                        )
-                      }
-                    >
-                      Позиції ({order.items.length})
-                    </Button>
+                    </div>
                   </div>
                 </div>
 
                 {isExpanded && (
-                  <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs dark:border-slate-800 dark:bg-slate-950/60">
-                    <div className="space-y-1.5">
+                  <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-page)] px-4 py-4 text-xs">
+                    <div className="space-y-2">
                       {order.items.map((item) => (
-                        <div key={item.id} className="flex items-center justify-between gap-3">
-                          <div>
-                            <span className="font-semibold text-slate-900 dark:text-slate-100">
+                        <div
+                          key={item.id}
+                          className="flex items-baseline justify-between gap-3 leading-5"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <span className="font-medium text-[var(--text-primary)]">
                               {item.productNameSnapshot}
                             </span>
-                            <span className="ml-2 font-mono text-[11px] text-slate-400">
+                            <span className="ml-2 font-mono text-xs text-[var(--text-muted)]">
                               {item.skuSnapshot}
                             </span>
-                            <span className="ml-2 text-slate-500">
+                            <span className="ml-2 font-mono text-xs tabular-nums text-[var(--text-secondary)]">
                               × {item.quantity} ({formatUah(item.unitPrice)})
                             </span>
                           </div>
-                          <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                          <span className="shrink-0 font-mono text-xs font-medium tabular-nums text-[var(--text-primary)]">
                             {formatUah(item.unitPrice * item.quantity)}
                           </span>
                         </div>
                       ))}
+
                       {order.includeAssembly && (
-                        <div className="flex items-center justify-between pt-1 text-indigo-700 dark:text-indigo-300">
+                        <div className="flex items-baseline justify-between gap-3 border-t border-[var(--border-hairline)] pt-2 text-[var(--accent-text)]">
                           <span className="font-medium">Професійна збірка та тестування ПК</span>
-                          <span className="font-semibold tabular-nums">
+                          <span className="shrink-0 font-mono font-medium tabular-nums">
                             {formatUah(order.assemblyFee)}
                           </span>
                         </div>
                       )}
+
                       {order.notes && (
-                        <p className="mt-2 rounded-lg bg-white p-2 text-slate-600 dark:bg-slate-900 dark:text-slate-300">
-                          <strong>Коментар клієнта:</strong> {order.notes}
+                        <p className="mt-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 text-xs leading-5 text-[var(--text-secondary)]">
+                          <span className="font-medium text-[var(--text-primary)]">
+                            Коментар клієнта:
+                          </span>{' '}
+                          {order.notes}
                         </p>
                       )}
                     </div>
