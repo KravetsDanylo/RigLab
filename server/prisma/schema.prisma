@@ -1,0 +1,187 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum BuildPurpose {
+  GAMING
+  WORKSTATION
+  OFFICE
+  CUSTOM
+}
+
+enum DeliveryMethod {
+  NOVA_POSHTA
+  COURIER
+  PICKUP
+}
+
+enum PaymentMethod {
+  CARD_DEMO
+  COD
+  BANK_TRANSFER
+}
+
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  ASSEMBLING
+  SHIPPED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  passwordHash String
+  name         String
+  phone        String?
+  role         UserRole     @default(USER)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  reviews      Review[]
+  savedBuilds  SavedBuild[]
+  orders       Order[]
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  nameUk    String
+  sortOrder Int
+  icon      String
+
+  products  Product[]
+}
+
+model Product {
+  id               String           @id @default(cuid())
+  sku              String           @unique
+  name             String
+  brand            String
+  categoryId       String
+  price            Int
+  stock            Int              @default(0)
+  tdpWatts         Int              @default(0)
+  performanceScore Int
+  rating           Float            @default(0)
+  reviewsCount     Int              @default(0)
+  imageUrl         String
+  description      String
+  specs            Json
+  isActive         Boolean          @default(true)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  category         Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  reviews          Review[]
+  savedBuildItems  SavedBuildItem[]
+  orderItems       OrderItem[]
+
+  @@index([categoryId])
+  @@index([price])
+  @@index([brand])
+  @@index([isActive, categoryId])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  userId    String
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, userId])
+  @@index([productId])
+  @@index([userId])
+}
+
+model SavedBuild {
+  id               String           @id @default(cuid())
+  userId           String
+  name             String
+  purpose          BuildPurpose     @default(CUSTOM)
+  totalPrice       Int
+  estimatedWattage Int
+  isCompatible     Boolean          @default(true)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items            SavedBuildItem[]
+
+  @@index([userId])
+}
+
+model SavedBuildItem {
+  id        String     @id @default(cuid())
+  buildId   String
+  productId String
+  slot      String
+  quantity  Int        @default(1)
+
+  build     SavedBuild @relation(fields: [buildId], references: [id], onDelete: Cascade)
+  product   Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([buildId, slot])
+  @@index([buildId])
+  @@index([productId])
+}
+
+model Order {
+  id              String         @id @default(cuid())
+  orderNumber     String         @unique
+  userId          String?
+  customerName    String
+  customerEmail   String
+  customerPhone   String
+  deliveryMethod  DeliveryMethod
+  deliveryAddress String
+  paymentMethod   PaymentMethod
+  includeAssembly Boolean        @default(false)
+  assemblyFee     Int            @default(0)
+  subtotal        Int
+  totalAmount     Int
+  status          OrderStatus    @default(NEW)
+  notes           String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  user            User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items           OrderItem[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id                  String  @id @default(cuid())
+  orderId             String
+  productId           String
+  productNameSnapshot String
+  skuSnapshot         String
+  unitPrice           Int
+  quantity            Int
+
+  order               Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product             Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+}

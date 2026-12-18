@@ -1,0 +1,241 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <radialGradient id="studioBg" cx="50%" cy="44%" r="68%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="65%" stop-color="#eff2f6" />
+      <stop offset="100%" stop-color="#e4e9f0" />
+    </radialGradient>
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0f172a" stop-opacity="0.28" />
+      <stop offset="60%" stop-color="#0f172a" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="towerTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#333942" />
+      <stop offset="45%" stop-color="#1e232a" />
+      <stop offset="100%" stop-color="#11151b" />
+    </linearGradient>
+    <linearGradient id="towerSide" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2a3038" />
+      <stop offset="50%" stop-color="#1b2027" />
+      <stop offset="100%" stop-color="#101318" />
+    </linearGradient>
+    <linearGradient id="finMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#48505c" />
+      <stop offset="35%" stop-color="#252a32" />
+      <stop offset="70%" stop-color="#3a414c" />
+      <stop offset="100%" stop-color="#171b21" />
+    </linearGradient>
+    <linearGradient id="copperPipe" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#784228" />
+      <stop offset="32%" stop-color="#d98a5b" />
+      <stop offset="55%" stop-color="#f3b68c" />
+      <stop offset="80%" stop-color="#9e5633" />
+      <stop offset="100%" stop-color="#4f2918" />
+    </linearGradient>
+    <linearGradient id="nickelCap" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1" />
+      <stop offset="50%" stop-color="#64748b" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="fanFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#383f49" />
+      <stop offset="50%" stop-color="#1c2026" />
+      <stop offset="100%" stop-color="#0d1014" />
+    </linearGradient>
+    <radialGradient id="fanWell" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#1f242c" />
+      <stop offset="65%" stop-color="#0f1217" />
+      <stop offset="100%" stop-color="#07090c" />
+    </radialGradient>
+    <linearGradient id="bladeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3f4754" />
+      <stop offset="45%" stop-color="#1d2229" />
+      <stop offset="100%" stop-color="#0c0f13" />
+    </linearGradient>
+    <radialGradient id="hubGrad" cx="38%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#4b5563" />
+      <stop offset="48%" stop-color="#1f242c" />
+      <stop offset="100%" stop-color="#0c0e12" />
+    </radialGradient>
+    <linearGradient id="bracketSteel" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#64748b" />
+      <stop offset="50%" stop-color="#cbd5e1" />
+      <stop offset="100%" stop-color="#475569" />
+    </linearGradient>
+  </defs>
+
+  <!-- Studio backdrop -->
+  <rect width="800" height="800" fill="url(#studioBg)" />
+
+  <!-- Soft contact shadow -->
+  <ellipse cx="408" cy="654" rx="225" ry="44" fill="url(#floorShadow)" />
+  <ellipse cx="402" cy="644" rx="145" ry="22" fill="#0f172a" opacity="0.16" />
+
+  <!-- Mounting bracket & copper coldplate base -->
+  <g>
+    <polygon points="322,610 478,610 510,636 290,636" fill="url(#bracketSteel)" stroke="#334155" stroke-width="1.5" />
+    <polygon points="348,622 452,622 462,642 338,642" fill="url(#copperPipe)" stroke="#5c301b" stroke-width="1.5" />
+    <rect x="352" y="592" width="96" height="32" rx="4" fill="#252b34" stroke="#475569" stroke-width="1.2" />
+    <!-- Mounting screws -->
+    <circle cx="318" cy="624" r="5" fill="#94a3b8" stroke="#334155" stroke-width="1.5" />
+    <circle cx="482" cy="624" r="5" fill="#94a3b8" stroke="#334155" stroke-width="1.5" />
+  </g>
+
+  <!-- 6 Copper heatpipes curving from baseplate into dual towers -->
+  <g fill="none" stroke="url(#copperPipe)" stroke-linecap="round">
+    <path d="M 366 600 C 350 562, 260 546, 258 492 L 258 446" stroke-width="14" />
+    <path d="M 380 600 C 368 558, 305 544, 304 492 L 304 446" stroke-width="14" />
+    <path d="M 394 600 C 388 556, 352 544, 352 492 L 352 446" stroke-width="14" />
+    <path d="M 412 600 C 420 556, 464 544, 468 492 L 468 446" stroke-width="14" />
+    <path d="M 426 600 C 438 558, 506 544, 514 492 L 514 446" stroke-width="14" />
+    <path d="M 440 600 C 454 562, 546 546, 558 492 L 558 446" stroke-width="14" />
+  </g>
+
+  <!-- Rear heatsink tower (dual-tower depth) -->
+  <g>
+    <!-- Rear tower top plate -->
+    <polygon points="365,146 588,186 520,224 298,182" fill="url(#towerTop)" stroke="#475569" stroke-width="1.2" />
+    <!-- Rear tower side fin stack -->
+    <polygon points="520,224 588,186 588,512 520,554" fill="url(#towerSide)" stroke="#1e293b" stroke-width="1.2" />
+    <!-- Stacked aluminum fins (rear tower) -->
+    <g stroke="#4b5563" stroke-width="2" opacity="0.72">
+      <line x1="523" y1="236" x2="585" y2="199" />
+      <line x1="523" y1="248" x2="585" y2="211" />
+      <line x1="523" y1="260" x2="585" y2="223" />
+      <line x1="523" y1="272" x2="585" y2="235" />
+      <line x1="523" y1="284" x2="585" y2="247" />
+      <line x1="523" y1="296" x2="585" y2="259" />
+      <line x1="523" y1="308" x2="585" y2="271" />
+      <line x1="523" y1="320" x2="585" y2="283" />
+      <line x1="523" y1="332" x2="585" y2="295" />
+      <line x1="523" y1="344" x2="585" y2="307" />
+      <line x1="523" y1="356" x2="585" y2="319" />
+      <line x1="523" y1="368" x2="585" y2="331" />
+      <line x1="523" y1="380" x2="585" y2="343" />
+      <line x1="523" y1="392" x2="585" y2="355" />
+      <line x1="523" y1="404" x2="585" y2="367" />
+      <line x1="523" y1="416" x2="585" y2="379" />
+      <line x1="523" y1="428" x2="585" y2="391" />
+      <line x1="523" y1="440" x2="585" y2="403" />
+      <line x1="523" y1="452" x2="585" y2="415" />
+      <line x1="523" y1="464" x2="585" y2="427" />
+      <line x1="523" y1="476" x2="585" y2="439" />
+      <line x1="523" y1="488" x2="585" y2="451" />
+      <line x1="523" y1="500" x2="585" y2="463" />
+      <line x1="523" y1="512" x2="585" y2="475" />
+      <line x1="523" y1="524" x2="585" y2="487" />
+      <line x1="523" y1="536" x2="585" y2="499" />
+    </g>
+    <!-- Rear heatpipe end caps on top plate -->
+    <g fill="url(#nickelCap)" stroke="#0f172a" stroke-width="1">
+      <ellipse cx="366" cy="176" rx="8" ry="5" />
+      <ellipse cx="398" cy="182" rx="8" ry="5" />
+      <ellipse cx="430" cy="188" rx="8" ry="5" />
+      <ellipse cx="462" cy="194" rx="8" ry="5" />
+      <ellipse cx="494" cy="200" rx="8" ry="5" />
+      <ellipse cx="526" cy="206" rx="8" ry="5" />
+    </g>
+  </g>
+
+  <!-- Center slim fan peek between dual towers -->
+  <polygon points="482,245 520,224 520,545 482,562" fill="#14181f" />
+
+  <!-- Front heatsink tower -->
+  <g>
+    <!-- Front tower top cover plate -->
+    <polygon points="274,196 496,238 424,278 206,234" fill="url(#towerTop)" stroke="#525d6d" stroke-width="1.3" />
+    <!-- Subtle brushed metallic highlight line -->
+    <line x1="214" y1="234" x2="422" y2="275" stroke="#64748b" stroke-width="1.2" opacity="0.65" />
+    <!-- Front tower right side fin stack -->
+    <polygon points="424,278 496,238 496,558 424,598" fill="url(#finMetal)" stroke="#11151b" stroke-width="1.3" />
+    <!-- Stacked aluminum fins (front tower side) -->
+    <g stroke="#64748b" stroke-width="2" opacity="0.65">
+      <line x1="427" y1="290" x2="493" y2="252" />
+      <line x1="427" y1="302" x2="493" y2="264" />
+      <line x1="427" y1="314" x2="493" y2="276" />
+      <line x1="427" y1="326" x2="493" y2="288" />
+      <line x1="427" y1="338" x2="493" y2="300" />
+      <line x1="427" y1="350" x2="493" y2="312" />
+      <line x1="427" y1="362" x2="493" y2="324" />
+      <line x1="427" y1="374" x2="493" y2="336" />
+      <line x1="427" y1="386" x2="493" y2="348" />
+      <line x1="427" y1="398" x2="493" y2="360" />
+      <line x1="427" y1="410" x2="493" y2="372" />
+      <line x1="427" y1="422" x2="493" y2="384" />
+      <line x1="427" y1="434" x2="493" y2="396" />
+      <line x1="427" y1="446" x2="493" y2="408" />
+      <line x1="427" y1="458" x2="493" y2="420" />
+      <line x1="427" y1="470" x2="493" y2="432" />
+      <line x1="427" y1="482" x2="493" y2="444" />
+      <line x1="427" y1="494" x2="493" y2="456" />
+      <line x1="427" y1="506" x2="493" y2="468" />
+      <line x1="427" y1="518" x2="493" y2="480" />
+      <line x1="427" y1="530" x2="493" y2="492" />
+      <line x1="427" y1="542" x2="493" y2="504" />
+      <line x1="427" y1="554" x2="493" y2="516" />
+      <line x1="427" y1="566" x2="493" y2="528" />
+      <line x1="427" y1="578" x2="493" y2="540" />
+    </g>
+    <!-- Front heatpipe caps on top cover -->
+    <g fill="url(#nickelCap)" stroke="#0f172a" stroke-width="1">
+      <ellipse cx="274" cy="226" rx="8.5" ry="5" />
+      <ellipse cx="306" cy="232" rx="8.5" ry="5" />
+      <ellipse cx="338" cy="238" rx="8.5" ry="5" />
+      <ellipse cx="370" cy="244" rx="8.5" ry="5" />
+      <ellipse cx="402" cy="250" rx="8.5" ry="5" />
+      <ellipse cx="434" cy="256" rx="8.5" ry="5" />
+    </g>
+    <!-- Subtle indigo status accent stripe on top cover -->
+    <line x1="258" y1="210" x2="462" y2="249" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round" opacity="0.85" />
+  </g>
+
+  <!-- Front 120mm Matte Black PWM Fan mounted on front face -->
+  <g>
+    <!-- Fan side depth bezel -->
+    <polygon points="418,284 446,270 446,574 418,592" fill="#171b22" stroke="#334155" stroke-width="1" />
+    <!-- Fan top depth bezel -->
+    <polygon points="200,240 228,228 446,270 418,284" fill="#2c333e" stroke="#475569" stroke-width="1" />
+    <!-- Fan front square frame (isometric skew) -->
+    <polygon points="200,240 418,284 418,592 200,544" fill="url(#fanFrame)" stroke="#3f4754" stroke-width="1.8" />
+
+    <!-- Anti-vibration corner rubber pads -->
+    <polygon points="204,244 234,250 234,274 204,268" fill="#11151b" />
+    <polygon points="384,280 414,286 414,310 384,304" fill="#11151b" />
+    <polygon points="204,518 234,524 234,548 204,542" fill="#11151b" />
+    <polygon points="384,556 414,562 414,586 384,580" fill="#11151b" />
+
+    <!-- Corner screw holes -->
+    <circle cx="218" cy="258" r="5" fill="#090b0f" stroke="#475569" stroke-width="1.2" />
+    <circle cx="399" cy="295" r="5" fill="#090b0f" stroke="#475569" stroke-width="1.2" />
+    <circle cx="218" cy="532" r="5" fill="#090b0f" stroke="#475569" stroke-width="1.2" />
+    <circle cx="399" cy="570" r="5" fill="#090b0f" stroke="#475569" stroke-width="1.2" />
+
+    <!-- Circular fan shroud opening (perspective ellipse) -->
+    <g transform="translate(309, 415) skewY(11.3)">
+      <circle cx="0" cy="0" r="102" fill="url(#fanWell)" stroke="#334155" stroke-width="3" />
+      <circle cx="0" cy="0" r="97" fill="none" stroke="#0f172a" stroke-width="3" />
+
+      <!-- 9 curved axial fan blades -->
+      <g fill="url(#bladeGrad)" stroke="#475569" stroke-width="0.9">
+        <path d="M 0 -28 C 28 -36, 62 -64, 88 -40 C 82 -8, 46 2, 16 -4 Z" transform="rotate(0)" />
+        <path d="M 0 -28 C 28 -36, 62 -64, 88 -40 C 82 -8, 46 2, 16 -4 Z" transform="rotate(40)" />
+        <path d="M 0 -28 C 28 -36, 62 -64, 88 -40 C 82 -8, 46 2, 16 -4 Z" transform="rotate(80)" />
+        <path d="M 0 -28 C 28 -36, 62 -64, 88 -40 C 82 -8, 46 2, 16 -4 Z" transform="rotate(120)" />
+        <path d="M 0 -28 C 28 -36, 62 -64, 88 -40 C 82 -8, 46 2, 16 -4 Z" transform="rotate(160)" />
+        <path d="M 0 -28 C 28 -36, 62 -64, 88 -40 C 82 -8, 46 2, 16 -4 Z" transform="rotate(200)" />
+        <path d="M 0 -28 C 28 -36, 62 -64, 88 -40 C 82 -8, 46 2, 16 -4 Z" transform="rotate(240)" />
+        <path d="M 0 -28 C 28 -36, 62 -64, 88 -40 C 82 -8, 46 2, 16 -4 Z" transform="rotate(280)" />
+        <path d="M 0 -28 C 28 -36, 62 -64, 88 -40 C 82 -8, 46 2, 16 -4 Z" transform="rotate(320)" />
+      </g>
+
+      <!-- Center brushed fan hub -->
+      <circle cx="0" cy="0" r="32" fill="url(#hubGrad)" stroke="#475569" stroke-width="1.5" />
+      <circle cx="0" cy="0" r="24" fill="none" stroke="#334155" stroke-width="1" />
+      <circle cx="0" cy="0" r="14" fill="none" stroke="#64748b" stroke-width="0.8" opacity="0.5" />
+    </g>
+
+    <!-- Wire retention clip hugging the fin tower -->
+    <path d="M 418 320 L 444 307 L 444 520 L 418 536" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

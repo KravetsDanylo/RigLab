@@ -15,11 +15,11 @@
 - [x] Перевірити `npm install`, запуск PostgreSQL через `docker compose up -d`, `npm run typecheck` і `/api/health`.
 
 ## Етап 1: База даних, локальні зображення та Seed-дані
-- [ ] Описати `server/prisma/schema.prisma` (8 таблиць: `User`, `Category`, `Product`, `Review`, `SavedBuild`, `SavedBuildItem`, `Order`, `OrderItem`, індекси).
-- [ ] Згенерувати та застосувати початкову міграцію Prisma до PostgreSQL.
-- [ ] Підготувати локальні студійні зображення комплектуючих у `client/public/images/` (по всіх 8 категоріях/лінійках, офлайн-стійкі).
-- [ ] Написати `server/prisma/seed.ts`: 8 категорій, ~72 реалістичні комплектуючі (AM4/AM5/LGA1700, DDR4/DDR5, ATX/mATX/Mini-ITX, різні габарити й TDP), 2 акаунти (`USER`, `ADMIN`), стартові відгуки, 2 збережені збірки та 5 демо-замовлень для графіків аналітики.
-- [ ] Перевірити ідемпотентність `npm run db:seed`.
+- [x] Описати `server/prisma/schema.prisma` (8 таблиць: `User`, `Category`, `Product`, `Review`, `SavedBuild`, `SavedBuildItem`, `Order`, `OrderItem`, індекси).
+- [x] Згенерувати та застосувати початкову міграцію Prisma до PostgreSQL.
+- [x] Підготувати локальні студійні зображення комплектуючих у `client/public/images/` (по всіх 8 категоріях/лінійках, офлайн-стійкі).
+- [x] Написати `server/prisma/seed.ts`: 8 категорій, ~72 реалістичні комплектуючі (AM4/AM5/LGA1700, DDR4/DDR5, ATX/mATX/Mini-ITX, різні габарити й TDP), 2 акаунти (`USER`, `ADMIN`), стартові відгуки, 2 збережені збірки та 5 демо-замовлень для графіків аналітики.
+- [x] Перевірити ідемпотентність `npm run db:seed`.
 
 ## Етап 2: Алгоритмічне ядро та математична модель
 - [ ] Реалізувати `server/src/engines/powerCalculator.ts` (розрахунок $P_{\text{total}}$, $P_{\text{req}}$ із коефіцієнтом запасу 1.3 та % завантаження БЖ).
