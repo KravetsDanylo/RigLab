@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import {
   CATEGORY_SLUGS,
+  type AutoBuildPurpose,
   type BuildSlotsInput,
   type BuildValidationResultDto,
   type CategorySlug,
@@ -11,6 +12,15 @@ import { configuratorApi } from '../services/api';
 const STORAGE_KEY = 'riglab-configurator-slots';
 
 export type ConfiguratorSlots = Partial<Record<CategorySlug, ProductDto>>;
+
+export interface AutoBuildBannerInfo {
+  purpose: AutoBuildPurpose;
+  requestedBudget: number;
+  totalPrice: number;
+  remainingBudget: number;
+  overallScore: number;
+  explanation: string;
+}
 
 function loadSlots(): ConfiguratorSlots {
   if (typeof window === 'undefined') return {};
@@ -44,9 +54,15 @@ interface ConfiguratorState {
   validation: BuildValidationResultDto | null;
   isValidating: boolean;
   validationError: string | null;
+  autoBuildInfo: AutoBuildBannerInfo | null;
   setSlot: (slot: CategorySlug, product: ProductDto) => void;
   clearSlot: (slot: CategorySlug) => void;
-  setAllSlots: (slots: ConfiguratorSlots, precomputedValidation?: BuildValidationResultDto) => void;
+  setAllSlots: (
+    slots: ConfiguratorSlots,
+    precomputedValidation?: BuildValidationResultDto,
+    autoBuildInfo?: AutoBuildBannerInfo | null,
+  ) => void;
+  dismissAutoBuildInfo: () => void;
   resetBuild: () => void;
   validateCurrentBuild: () => Promise<void>;
   getSelectedCount: () => number;
@@ -58,11 +74,12 @@ export const useConfiguratorStore = create<ConfiguratorState>((set, get) => ({
   validation: null,
   isValidating: false,
   validationError: null,
+  autoBuildInfo: null,
 
   setSlot: (slot, product) => {
     const next: ConfiguratorSlots = { ...get().slots, [slot]: product };
     saveSlots(next);
-    set({ slots: next });
+    set({ slots: next, autoBuildInfo: null });
     void get().validateCurrentBuild();
   },
 
@@ -70,25 +87,28 @@ export const useConfiguratorStore = create<ConfiguratorState>((set, get) => ({
     const next: ConfiguratorSlots = { ...get().slots };
     delete next[slot];
     saveSlots(next);
-    set({ slots: next });
+    set({ slots: next, autoBuildInfo: null });
     void get().validateCurrentBuild();
   },
 
-  setAllSlots: (slots, precomputedValidation) => {
+  setAllSlots: (slots, precomputedValidation, autoBuildInfo = null) => {
     saveSlots(slots);
     set({
       slots,
       validation: precomputedValidation ?? null,
       validationError: null,
+      autoBuildInfo,
     });
     if (!precomputedValidation) {
       void get().validateCurrentBuild();
     }
   },
 
+  dismissAutoBuildInfo: () => set({ autoBuildInfo: null }),
+
   resetBuild: () => {
     saveSlots({});
-    set({ slots: {}, validation: null, validationError: null });
+    set({ slots: {}, validation: null, validationError: null, autoBuildInfo: null });
   },
 
   validateCurrentBuild: async () => {

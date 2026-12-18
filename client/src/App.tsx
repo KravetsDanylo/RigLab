@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MainLayout } from './components/layout/MainLayout';
 import { CatalogPage } from './pages/CatalogPage';
 import { ComparePage } from './pages/ComparePage';
+import { ConfiguratorPage } from './pages/ConfiguratorPage';
 import { HomePage } from './pages/HomePage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
@@ -26,15 +27,7 @@ export function App() {
           <Route path="/catalog" element={<CatalogPage />} />
           <Route path="/product/:id" element={<ProductDetailPage />} />
           <Route path="/compare" element={<ComparePage />} />
-          <Route
-            path="/configurator"
-            element={
-              <PlaceholderPage
-                title="Інтерактивний конфігуратор ПК"
-                description="Модуль 8-слотового конфігуратора, перевірки сумісності та автопідбору під бюджет буде реалізовано на Етапі 5."
-              />
-            }
-          />
+          <Route path="/configurator" element={<ConfiguratorPage />} />
           <Route
             path="/cart"
             element={
