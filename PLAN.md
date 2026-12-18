@@ -69,10 +69,10 @@
 - [x] 5. Полірування Адмін-панелі (`/admin`: `AdminAnalyticsTab`, `AdminOrdersTab`, `AdminProductsTab`, `ProductFormModal`) + фінальна перевірка Light/Dark тем і адаптивності (360px / 768px / 1280px).
 
 ## Етап 7: Друковані звітні форми (`@media print`)
-- [ ] Налаштувати глобальні print-стилі А4 (`client/src/styles/print.css`).
-- [ ] Реалізувати `/print/build` — Специфікація конфігурації ПК.
-- [ ] Реалізувати `/print/order/:id` — Товарний чек / Накладна замовлення.
-- [ ] Реалізувати `/print/admin-report` — Звіт з реалізації та складських залишків.
+- [x] Налаштувати глобальні print-стилі А4 (`client/src/styles/print.css`).
+- [x] Реалізувати `/print/build` — Специфікація конфігурації ПК.
+- [x] Реалізувати `/print/order/:id` — Товарний чек / Накладна замовлення.
+- [x] Реалізувати `/print/admin-report` — Звіт з реалізації та складських залишків.
 
 ## Етап 8: Фінальна верифікація та матеріали до захисту
 - [ ] Прогнати `npm run typecheck`, `npm test`, `npm run build` та перевірити production-режим `npm start`.

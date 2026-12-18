@@ -1,0 +1,204 @@
+/* Global A4 Print Stylesheet — RigLab */
+
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+/* On-screen A4 paper preview container.
+   Explicitly locks semantic design tokens to the high-contrast light ink palette so
+   reused components (PriceDisplay, SpecBadge, StatusBadge, Badge) stay legible
+   on the white paper sheet even when Dark Mode is active in the app shell. */
+.print-sheet {
+  color-scheme: light;
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-raised: #f1f5f9;
+  --bg-subtle: #e2e8f0;
+  --bg-studio: #f1f5f9;
+
+  --border-hairline: rgba(17, 22, 31, 0.14);
+  --border-strong: rgba(17, 22, 31, 0.28);
+
+  --text-primary: #11161f;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-active: #1e3a8a;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
+  --accent-text: #1e40af;
+
+  --positive: #15803d;
+  --positive-soft: #f0fdf4;
+  --positive-border: #bbf7d0;
+
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+  --warning-border: #fde68a;
+
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --danger-border: #fecaca;
+
+  --info: #0369a1;
+  --info-soft: #f0f9ff;
+  --info-border: #bae6fd;
+
+  width: 100%;
+  max-width: 210mm;
+  margin-inline: auto;
+  background-color: #ffffff;
+  color: #11161f;
+  border: 1px solid rgba(17, 22, 31, 0.14);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 20px rgba(17, 22, 31, 0.08);
+}
+
+.dark .print-sheet {
+  border-color: rgba(238, 241, 246, 0.14);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* Crisp document tables inside print sheets */
+.print-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.print-table th {
+  background-color: #f1f5f9;
+  color: #1e293b;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.5rem 0.625rem;
+  border-top: 1px solid #cbd5e1;
+  border-bottom: 1.5px solid #94a3b8;
+  font-size: 0.75rem;
+}
+
+.print-table td {
+  padding: 0.5rem 0.625rem;
+  border-bottom: 1px solid #e2e8f0;
+  color: #11161f;
+  vertical-align: top;
+}
+
+.print-table tfoot td {
+  background-color: #f8fafc;
+  border-top: 1.5px solid #94a3b8;
+  border-bottom: 1px solid #cbd5e1;
+  font-weight: 600;
+}
+
+@media print {
+  :root,
+  .dark,
+  html,
+  body {
+    color-scheme: light !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    --bg-page: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-raised: #f1f5f9;
+    --bg-subtle: #e2e8f0;
+    --border-hairline: rgba(17, 22, 31, 0.18);
+    --border-strong: rgba(17, 22, 31, 0.35);
+    --text-primary: #000000;
+    --text-secondary: #1e293b;
+    --text-muted: #475569;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 10pt;
+    line-height: 1.38;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Prevent flex min-h-screen wrapper from adding phantom blank trailing pages */
+  #root,
+  #root > div {
+    display: block !important;
+    min-height: auto !important;
+    height: auto !important;
+    background: #ffffff !important;
+  }
+
+  main {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-sheet {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .print-scroll-wrap {
+    overflow: visible !important;
+  }
+
+  .print-table {
+    min-width: 0 !important;
+    font-size: 9pt;
+  }
+
+  .print-table th,
+  .print-table td {
+    padding: 4pt 5pt;
+  }
+
+  .print-table thead {
+    display: table-header-group;
+  }
+
+  .print-table tfoot {
+    display: table-footer-group;
+  }
+
+  .print-avoid-break,
+  .print-card,
+  .print-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-section-title,
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    text-shadow: none !important;
+  }
+}

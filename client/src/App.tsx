@@ -9,7 +9,9 @@ import { CheckoutPage } from './pages/CheckoutPage';
 import { ComparePage } from './pages/ComparePage';
 import { ConfiguratorPage } from './pages/ConfiguratorPage';
 import { HomePage } from './pages/HomePage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
+import { PrintAdminReportPage } from './pages/PrintAdminReportPage';
+import { PrintBuildPage } from './pages/PrintBuildPage';
+import { PrintOrderPage } from './pages/PrintOrderPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { useAuthStore } from './store/authStore';
@@ -38,42 +40,10 @@ export function App() {
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/admin" element={<AdminPage />} />
-          <Route
-            path="/print/build"
-            element={
-              <PlaceholderPage
-                title="Друкована специфікація збірки ПК (A4)"
-                description="Друковану форму специфікації збірки з @media print буде реалізовано на Етапі 7."
-              />
-            }
-          />
-          <Route
-            path="/print/build/:id"
-            element={
-              <PlaceholderPage
-                title="Друкована специфікація збірки ПК (A4)"
-                description="Друковану форму специфікації збірки з @media print буде реалізовано на Етапі 7."
-              />
-            }
-          />
-          <Route
-            path="/print/order/:id"
-            element={
-              <PlaceholderPage
-                title="Товарний чек / Накладна замовлення (A4)"
-                description="Друковану форму накладної замовлення з @media print буде реалізовано на Етапі 7."
-              />
-            }
-          />
-          <Route
-            path="/print/admin-report"
-            element={
-              <PlaceholderPage
-                title="Звіт з реалізації та складських залишків (A4)"
-                description="Друковану форму аналітичного звіту адміністратора з @media print буде реалізовано на Етапі 7."
-              />
-            }
-          />
+          <Route path="/print/build" element={<PrintBuildPage />} />
+          <Route path="/print/build/:id" element={<PrintBuildPage />} />
+          <Route path="/print/order/:id" element={<PrintOrderPage />} />
+          <Route path="/print/admin-report" element={<PrintAdminReportPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
