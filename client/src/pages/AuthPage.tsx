@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, KeyRound, LogIn, Shield, User, UserPlus } from 'lucide-react';
+import { AlertCircle, LogIn, Shield, User, UserPlus } from 'lucide-react';
 import { authApi } from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import { useToastStore } from '../store/toastStore';
@@ -47,7 +47,7 @@ export function AuthPage() {
           password,
         });
         setSession(res.data.token, res.data.user);
-        pushToast(`Вітаємо, ${res.data.user.name}!`, 'success');
+        pushToast(`Вхід виконано: ${res.data.user.name}`, 'success');
         navigate(safeRedirect ?? (res.data.user.role === 'ADMIN' ? '/admin' : '/profile'), {
           replace: true,
         });
@@ -59,7 +59,7 @@ export function AuthPage() {
           phone: phone.trim() || undefined,
         });
         setSession(res.data.token, res.data.user);
-        pushToast('Обліковий запис успішно створено!', 'success');
+        pushToast('Обліковий запис створено', 'success');
         navigate(safeRedirect ?? '/profile', { replace: true });
       }
     } catch (err: unknown) {
@@ -77,34 +77,37 @@ export function AuthPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-10 sm:px-6">
-      <div className="mb-6 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-sm">
-          <KeyRound className="h-6 w-6" />
+    <div className="mx-auto max-w-md py-4 sm:py-8">
+      <div className="mb-6">
+        <div className="inline-flex items-center gap-2 text-xs leading-4 text-[var(--text-secondary)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+          <span className="font-mono">
+            RigLab · {tab === 'login' ? 'Автентифікація' : 'Новий акаунт'}
+          </span>
         </div>
-        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
+        <h1 className="mt-2 text-2xl leading-tight font-medium tracking-[-0.02em] text-[var(--text-primary)]">
           {tab === 'login' ? 'Вхід до RigLab' : 'Реєстрація в RigLab'}
         </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
           {tab === 'login'
-            ? 'Керуйте збереженими збірками ПК та історією замовлень.'
-            : 'Створіть акаунт, щоб зберігати конфігурації та залишати відгуки.'}
+            ? 'Керуйте збереженими збірками ПК та історією замовлень'
+            : 'Створіть акаунт, щоб зберігати конфігурації та залишати відгуки'}
         </p>
       </div>
 
       <Card padding="lg" className="space-y-5">
         {/* Tabs */}
-        <div className="grid grid-cols-2 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+        <div className="grid grid-cols-2 gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-raised)] p-1">
           <button
             type="button"
             onClick={() => {
               setTab('login');
               setError(null);
             }}
-            className={`rounded-lg py-2 text-sm font-semibold transition-colors cursor-pointer ${
+            className={`h-9 rounded-md border text-sm font-medium transition-colors duration-150 ease-[var(--ease-riglab)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer ${
               tab === 'login'
-                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-slate-50'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                ? 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             Вхід
@@ -115,10 +118,10 @@ export function AuthPage() {
               setTab('register');
               setError(null);
             }}
-            className={`rounded-lg py-2 text-sm font-semibold transition-colors cursor-pointer ${
+            className={`h-9 rounded-md border text-sm font-medium transition-colors duration-150 ease-[var(--ease-riglab)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer ${
               tab === 'register'
-                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-slate-50'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                ? 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             Реєстрація
@@ -177,8 +180,8 @@ export function AuthPage() {
           />
 
           {error && (
-            <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-200">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <div className="flex items-start gap-2 rounded-lg border border-[var(--danger-border)] bg-[var(--danger-soft)] p-3 text-xs leading-5 text-[var(--danger)]">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} />
               <span>{error}</span>
             </div>
           )}
@@ -189,7 +192,11 @@ export function AuthPage() {
             size="lg"
             loading={loading}
             leftIcon={
-              tab === 'login' ? <LogIn className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />
+              tab === 'login' ? (
+                <LogIn className="h-4 w-4" strokeWidth={1.5} />
+              ) : (
+                <UserPlus className="h-4 w-4" strokeWidth={1.5} />
+              )
             }
             className="w-full"
           >
@@ -199,32 +206,36 @@ export function AuthPage() {
 
         {/* Demo accounts helper */}
         {tab === 'login' && (
-          <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
-            <p className="text-xs font-semibold text-slate-500 uppercase dark:text-slate-400">
+          <div className="border-t border-[var(--border-hairline)] pt-4">
+            <p className="text-xs leading-4 font-medium text-[var(--text-secondary)]">
               Демонстраційні облікові записи
             </p>
-            <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => fillDemoAccount('client@riglab.ua', 'Client123!')}
-                className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-left text-xs transition-colors hover:border-indigo-300 hover:bg-indigo-50/50 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-indigo-700 cursor-pointer"
+                className="flex items-center gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] p-3 text-left text-xs transition-[border-color,background-color] duration-150 ease-[var(--ease-riglab)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-raised)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer"
               >
-                <User className="h-4 w-4 shrink-0 text-indigo-500" />
+                <User className="h-4 w-4 shrink-0 text-[var(--text-muted)]" strokeWidth={1.5} />
                 <div className="min-w-0">
-                  <div className="font-semibold text-slate-900 dark:text-slate-100">Клієнт</div>
-                  <div className="truncate text-[11px] text-slate-500">client@riglab.ua</div>
+                  <div className="font-medium text-[var(--text-primary)]">Клієнт</div>
+                  <div className="mt-0.5 truncate font-mono text-xs leading-4 text-[var(--text-muted)]">
+                    client@riglab.ua
+                  </div>
                 </div>
               </button>
 
               <button
                 type="button"
                 onClick={() => fillDemoAccount('admin@riglab.ua', 'Admin123!')}
-                className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-left text-xs transition-colors hover:border-indigo-300 hover:bg-indigo-50/50 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-indigo-700 cursor-pointer"
+                className="flex items-center gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] p-3 text-left text-xs transition-[border-color,background-color] duration-150 ease-[var(--ease-riglab)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-raised)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer"
               >
-                <Shield className="h-4 w-4 shrink-0 text-amber-500" />
+                <Shield className="h-4 w-4 shrink-0 text-[var(--text-muted)]" strokeWidth={1.5} />
                 <div className="min-w-0">
-                  <div className="font-semibold text-slate-900 dark:text-slate-100">Адміністратор</div>
-                  <div className="truncate text-[11px] text-slate-500">admin@riglab.ua</div>
+                  <div className="font-medium text-[var(--text-primary)]">Адміністратор</div>
+                  <div className="mt-0.5 truncate font-mono text-xs leading-4 text-[var(--text-muted)]">
+                    admin@riglab.ua
+                  </div>
                 </div>
               </button>
             </div>

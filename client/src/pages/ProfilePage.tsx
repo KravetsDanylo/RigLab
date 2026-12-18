@@ -11,7 +11,6 @@ import {
   ShoppingCart,
   Trash2,
   Wrench,
-  Zap,
 } from 'lucide-react';
 import {
   BUILD_PURPOSE_LABELS_UK,
@@ -126,28 +125,34 @@ export function ProfilePage() {
     .join('');
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="space-y-6">
       {/* User Hero Card */}
-      <Card padding="md" className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-lg font-extrabold text-white">
+      <Card
+        padding="md"
+        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--text-primary)] font-mono text-base font-medium text-[var(--bg-surface)]">
             {initials || 'RL'}
           </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-extrabold text-slate-900 dark:text-slate-50">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-2 text-xs leading-4 text-[var(--text-secondary)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+              <span className="font-mono tabular-nums">
+                Особистий кабінет · з {formatDateUk(user.createdAt)}
+              </span>
+            </div>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <h1 className="truncate text-xl leading-tight font-medium tracking-[-0.01em] text-[var(--text-primary)] sm:text-2xl">
                 {user.name}
               </h1>
               <Badge tone={user.role === 'ADMIN' ? 'amber' : 'indigo'}>
                 {user.role === 'ADMIN' ? 'Адміністратор' : 'Клієнт'}
               </Badge>
             </div>
-            <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+            <p className="mt-1 truncate text-sm tabular-nums text-[var(--text-secondary)]">
               {user.email}
               {user.phone ? ` · ${user.phone}` : ''}
-            </p>
-            <p className="mt-0.5 text-xs text-slate-400">
-              У системі з {formatDateUk(user.createdAt)}
             </p>
           </div>
         </div>
@@ -155,13 +160,21 @@ export function ProfilePage() {
         <div className="flex flex-wrap items-center gap-2">
           {user.role === 'ADMIN' && (
             <Link to="/admin">
-              <Button variant="secondary" size="sm" leftIcon={<ShieldCheck className="h-4 w-4" />}>
+              <Button
+                variant="secondary"
+                size="sm"
+                leftIcon={<ShieldCheck className="h-4 w-4" strokeWidth={1.5} />}
+              >
                 Адмін-панель
               </Button>
             </Link>
           )}
           <Link to="/configurator">
-            <Button variant="outline" size="sm" leftIcon={<Wrench className="h-4 w-4" />}>
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={<Wrench className="h-4 w-4" strokeWidth={1.5} />}
+            >
               Конфігуратор ПК
             </Button>
           </Link>
@@ -173,8 +186,8 @@ export function ProfilePage() {
               pushToast('Ви вийшли з облікового запису', 'info');
               navigate('/');
             }}
-            leftIcon={<LogOut className="h-4 w-4" />}
-            className="text-slate-600 hover:text-rose-600 dark:text-slate-300 dark:hover:text-rose-400"
+            leftIcon={<LogOut className="h-4 w-4" strokeWidth={1.5} />}
+            className="text-[var(--text-muted)] hover:text-[var(--danger)]"
           >
             Вийти
           </Button>
@@ -182,38 +195,42 @@ export function ProfilePage() {
       </Card>
 
       {/* Tabs */}
-      <div className="mt-6 flex items-center gap-2 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex items-center gap-2 overflow-x-auto border-b border-[var(--border-hairline)]">
         <button
           type="button"
           onClick={() => setTab('orders')}
-          className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-colors cursor-pointer ${
+          className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium whitespace-nowrap transition-colors duration-150 ease-[var(--ease-riglab)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] sm:px-4 cursor-pointer ${
             tab === 'orders'
-              ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400'
-              : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+              ? 'border-[var(--accent)] text-[var(--text-primary)]'
+              : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
         >
-          <Package className="h-4 w-4" />
-          Мої замовлення
-          <Badge tone="neutral">{orders.length}</Badge>
+          <Package className="h-4 w-4 shrink-0 text-[var(--text-muted)]" strokeWidth={1.5} />
+          <span>Мої замовлення</span>
+          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-raised)] px-1.5 font-mono text-xs leading-4 tabular-nums text-[var(--text-secondary)]">
+            {orders.length}
+          </span>
         </button>
 
         <button
           type="button"
           onClick={() => setTab('builds')}
-          className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-colors cursor-pointer ${
+          className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium whitespace-nowrap transition-colors duration-150 ease-[var(--ease-riglab)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] sm:px-4 cursor-pointer ${
             tab === 'builds'
-              ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400'
-              : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+              ? 'border-[var(--accent)] text-[var(--text-primary)]'
+              : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
         >
-          <Cpu className="h-4 w-4" />
-          Збережені збірки ПК
-          <Badge tone="neutral">{builds.length}</Badge>
+          <Cpu className="h-4 w-4 shrink-0 text-[var(--text-muted)]" strokeWidth={1.5} />
+          <span>Збережені збірки ПК</span>
+          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-raised)] px-1.5 font-mono text-xs leading-4 tabular-nums text-[var(--text-secondary)]">
+            {builds.length}
+          </span>
         </button>
       </div>
 
       {/* Tab Content */}
-      <div className="mt-6">
+      <div>
         {tab === 'orders' ? (
           loadingOrders ? (
             <div className="space-y-4">
@@ -225,17 +242,17 @@ export function ProfilePage() {
               ))}
             </div>
           ) : ordersError ? (
-            <Card className="border-rose-200 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/30">
+            <Card className="border-[var(--danger-border)] bg-[var(--danger-soft)]">
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-3 text-rose-800 dark:text-rose-200">
-                  <AlertCircle className="h-5 w-5 shrink-0" />
+                <div className="flex items-center gap-3 text-[var(--danger)]">
+                  <AlertCircle className="h-5 w-5 shrink-0" strokeWidth={1.5} />
                   <p className="text-sm font-medium">{ordersError}</p>
                 </div>
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => void loadOrders()}
-                  leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+                  leftIcon={<RefreshCw className="h-4 w-4" strokeWidth={1.5} />}
                 >
                   Спробувати ще раз
                 </Button>
@@ -243,7 +260,7 @@ export function ProfilePage() {
             </Card>
           ) : orders.length === 0 ? (
             <EmptyState
-              icon={<Package className="h-7 w-7" />}
+              icon={<Package className="h-5 w-5" strokeWidth={1.5} />}
               title="Історія замовлень порожня"
               description="Ви ще не оформлювали замовлень. Оберіть комплектуючі в каталозі або зберіть ПК у конфігураторі."
               action={
@@ -256,32 +273,35 @@ export function ProfilePage() {
             <div className="space-y-4">
               {orders.map((order) => (
                 <Card key={order.id} padding="md" className="space-y-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
-                    <div>
+                  <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-base font-bold text-slate-900 dark:text-slate-100">
+                        <span className="font-mono text-sm font-medium tabular-nums text-[var(--text-primary)] sm:text-base">
                           {order.orderNumber}
                         </span>
                         <StatusBadge kind="order" status={order.status} />
                         {order.includeAssembly && <Badge tone="indigo">+ Збірка ПК</Badge>}
                       </div>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        Оформлено {formatDateTimeUk(order.createdAt)} ·{' '}
-                        {DELIVERY_METHOD_LABELS_UK[order.deliveryMethod]} ·{' '}
+                      <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
+                        Оформлено{' '}
+                        <span className="font-mono tabular-nums text-[var(--text-primary)]">
+                          {formatDateTimeUk(order.createdAt)}
+                        </span>{' '}
+                        · {DELIVERY_METHOD_LABELS_UK[order.deliveryMethod]} ·{' '}
                         {PAYMENT_METHOD_LABELS_UK[order.paymentMethod]}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                      <p className="mt-1 text-xs leading-4 text-[var(--text-muted)]">
                         Адреса: {order.deliveryAddress}
                       </p>
                     </div>
 
-                    <div className="flex flex-col items-end gap-2">
+                    <div className="flex items-center justify-between gap-3 sm:shrink-0 sm:flex-col sm:items-end">
                       <PriceDisplay amount={order.totalAmount} size="lg" />
                       <Link to={`/print/order/${order.id}`}>
                         <Button
                           variant="outline"
                           size="sm"
-                          leftIcon={<Printer className="h-3.5 w-3.5" />}
+                          leftIcon={<Printer className="h-4 w-4" strokeWidth={1.5} />}
                         >
                           Товарний чек (A4)
                         </Button>
@@ -289,24 +309,24 @@ export function ProfilePage() {
                     </div>
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     {order.items.map((item) => (
                       <div
                         key={item.id}
-                        className="flex items-center justify-between gap-3 text-sm"
+                        className="flex items-baseline justify-between gap-3 text-sm"
                       >
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <Link
                             to={`/product/${item.productId}`}
-                            className="font-medium text-slate-800 hover:text-indigo-600 dark:text-slate-200 dark:hover:text-indigo-400"
+                            className="font-medium text-[var(--text-primary)] transition-colors duration-150 hover:text-[var(--accent-text)]"
                           >
                             {item.productNameSnapshot}
                           </Link>
-                          <span className="ml-2 text-xs text-slate-400">
+                          <span className="ml-2 font-mono text-xs tabular-nums text-[var(--text-muted)]">
                             × {item.quantity} ({formatUah(item.unitPrice)})
                           </span>
                         </div>
-                        <span className="shrink-0 font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                        <span className="shrink-0 font-mono text-sm font-medium tabular-nums text-[var(--text-primary)]">
                           {formatUah(item.unitPrice * item.quantity)}
                         </span>
                       </div>
@@ -326,17 +346,17 @@ export function ProfilePage() {
             ))}
           </div>
         ) : buildsError ? (
-          <Card className="border-rose-200 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/30">
+          <Card className="border-[var(--danger-border)] bg-[var(--danger-soft)]">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3 text-rose-800 dark:text-rose-200">
-                <AlertCircle className="h-5 w-5 shrink-0" />
+              <div className="flex items-center gap-3 text-[var(--danger)]">
+                <AlertCircle className="h-5 w-5 shrink-0" strokeWidth={1.5} />
                 <p className="text-sm font-medium">{buildsError}</p>
               </div>
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => void loadBuilds()}
-                leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+                leftIcon={<RefreshCw className="h-4 w-4" strokeWidth={1.5} />}
               >
                 Спробувати ще раз
               </Button>
@@ -344,12 +364,15 @@ export function ProfilePage() {
           </Card>
         ) : builds.length === 0 ? (
           <EmptyState
-            icon={<Cpu className="h-7 w-7" />}
+            icon={<Cpu className="h-5 w-5" strokeWidth={1.5} />}
             title="Немає збережених збірок ПК"
             description="Зберіть конфігурацію в інтерактивному конфігураторі, щоб повернутися до неї у будь-який момент."
             action={
               <Link to="/configurator">
-                <Button variant="primary" leftIcon={<Wrench className="h-4 w-4" />}>
+                <Button
+                  variant="primary"
+                  leftIcon={<Wrench className="h-4 w-4" strokeWidth={1.5} />}
+                >
                   Відкрити конфігуратор ПК
                 </Button>
               </Link>
@@ -358,35 +381,38 @@ export function ProfilePage() {
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {builds.map((build) => (
-              <Card key={build.id} padding="md" className="flex flex-col justify-between space-y-4">
+              <Card key={build.id} padding="md" className="flex flex-col justify-between gap-4">
                 <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h2 className="truncate text-base font-medium text-[var(--text-primary)]">
                         {build.name}
                       </h2>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
                         <Badge tone="indigo">{BUILD_PURPOSE_LABELS_UK[build.purpose]}</Badge>
                         <StatusBadge
                           kind="compatibility"
                           status={build.isCompatible ? 'COMPATIBLE' : 'INCOMPATIBLE'}
                         />
                         <Badge tone="neutral">
-                          <Zap className="h-3 w-3 text-amber-500" />
-                          {build.estimatedWattage} Вт
+                          <span className="font-mono tabular-nums">
+                            {build.estimatedWattage} Вт
+                          </span>
                         </Badge>
                       </div>
                     </div>
-                    <PriceDisplay amount={build.totalPrice} size="md" />
+                    <div className="shrink-0">
+                      <PriceDisplay amount={build.totalPrice} size="md" />
+                    </div>
                   </div>
 
-                  <ul className="space-y-1.5 rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-950/60">
+                  <ul className="space-y-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] p-3 text-xs leading-4">
                     {build.items.map((item) => (
-                      <li key={item.id} className="flex items-center justify-between gap-2">
-                        <span className="shrink-0 text-slate-500 dark:text-slate-400">
-                          {CATEGORY_LABELS_UK[item.slot]}:
+                      <li key={item.id} className="flex items-center justify-between gap-3">
+                        <span className="shrink-0 text-[var(--text-muted)]">
+                          {CATEGORY_LABELS_UK[item.slot]}
                         </span>
-                        <span className="truncate font-medium text-slate-800 dark:text-slate-200">
+                        <span className="truncate font-medium text-[var(--text-primary)]">
                           {item.product.name}
                         </span>
                       </li>
@@ -394,13 +420,13 @@ export function ProfilePage() {
                   </ul>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-                  <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Link to={`/configurator?buildId=${build.id}`}>
                       <Button
                         variant="primary"
                         size="sm"
-                        leftIcon={<Wrench className="h-3.5 w-3.5" />}
+                        leftIcon={<Wrench className="h-4 w-4" strokeWidth={1.5} />}
                       >
                         У конфігуратор
                       </Button>
@@ -409,7 +435,7 @@ export function ProfilePage() {
                       variant="outline"
                       size="sm"
                       onClick={() => handleAddBuildToCart(build)}
-                      leftIcon={<ShoppingCart className="h-3.5 w-3.5" />}
+                      leftIcon={<ShoppingCart className="h-4 w-4" strokeWidth={1.5} />}
                     >
                       У кошик
                     </Button>
@@ -417,7 +443,7 @@ export function ProfilePage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        leftIcon={<Printer className="h-3.5 w-3.5" />}
+                        leftIcon={<Printer className="h-4 w-4" strokeWidth={1.5} />}
                       >
                         Друк
                       </Button>
@@ -430,9 +456,9 @@ export function ProfilePage() {
                     loading={deletingBuildId === build.id}
                     onClick={() => handleDeleteBuild(build)}
                     aria-label={`Видалити збірку ${build.name}`}
-                    className="px-2 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
+                    className="w-8 px-0 text-[var(--text-muted)] hover:text-[var(--danger)]"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                   </Button>
                 </div>
               </Card>

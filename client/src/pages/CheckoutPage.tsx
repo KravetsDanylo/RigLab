@@ -2,12 +2,11 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
+  ArrowLeft,
   CheckCircle2,
-  CreditCard,
   MapPin,
   Printer,
   ShoppingBag,
-  Truck,
   UserCheck,
   Wrench,
 } from 'lucide-react';
@@ -106,7 +105,7 @@ export function CheckoutPage() {
 
       setCreatedOrder(res.data);
       clearCart();
-      pushToast(`Замовлення ${res.data.orderNumber} успішно оформлено!`, 'success');
+      pushToast(`Замовлення ${res.data.orderNumber} оформлено`, 'success');
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Не вдалося оформити замовлення');
     } finally {
@@ -121,89 +120,88 @@ export function CheckoutPage() {
       : `/print/order/${createdOrder.id}`;
 
     return (
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-3xl">
         <Card padding="lg" className="space-y-6">
           <div className="flex flex-col items-center text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
-              <CheckCircle2 className="h-9 w-9" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--positive-border)] bg-[var(--positive-soft)] text-[var(--positive)]">
+              <CheckCircle2 className="h-6 w-6" strokeWidth={1.5} />
             </div>
-            <h1 className="mt-4 text-2xl font-extrabold text-slate-900 dark:text-slate-50">
-              Замовлення успішно оформлено!
+            <h1 className="mt-4 text-2xl leading-tight font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+              Замовлення оформлено
             </h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
               Номер замовлення:{' '}
-              <strong className="font-mono text-indigo-600 dark:text-indigo-400">
+              <span className="font-mono font-medium tabular-nums text-[var(--accent-text)]">
                 {createdOrder.orderNumber}
-              </strong>{' '}
-              від {formatDateTimeUk(createdOrder.createdAt)}
+              </span>{' '}
+              ·{' '}
+              <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                {formatDateTimeUk(createdOrder.createdAt)}
+              </span>
             </p>
-            <div className="mt-2">
+            <div className="mt-3">
               <StatusBadge kind="order" status={createdOrder.status} />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-950/60">
+          <div className="grid grid-cols-1 gap-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] p-4 text-sm sm:grid-cols-2">
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase dark:text-slate-400">
-                Отримувач
-              </p>
-              <p className="mt-1 font-semibold text-slate-900 dark:text-slate-100">
+              <p className="text-xs leading-4 font-medium text-[var(--text-muted)]">Отримувач</p>
+              <p className="mt-1 font-medium text-[var(--text-primary)]">
                 {createdOrder.customerName}
               </p>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+              <p className="mt-1 text-xs leading-5 tabular-nums text-[var(--text-secondary)]">
                 {createdOrder.customerPhone} · {createdOrder.customerEmail}
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase dark:text-slate-400">
+              <p className="text-xs leading-4 font-medium text-[var(--text-muted)]">
                 Доставка та оплата
               </p>
-              <p className="mt-1 font-semibold text-slate-900 dark:text-slate-100">
+              <p className="mt-1 font-medium text-[var(--text-primary)]">
                 {DELIVERY_METHOD_LABELS_UK[createdOrder.deliveryMethod]}
               </p>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+              <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
                 {createdOrder.deliveryAddress}
               </p>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs leading-4 text-[var(--text-muted)]">
                 Оплата: {PAYMENT_METHOD_LABELS_UK[createdOrder.paymentMethod]}
               </p>
             </div>
           </div>
 
-          <div className="space-y-2">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              Склад замовлення
-            </h2>
-            <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+          <div className="space-y-3">
+            <h2 className="text-sm font-medium text-[var(--text-primary)]">Склад замовлення</h2>
+            <div className="divide-y divide-[var(--border-hairline)] overflow-hidden rounded-lg border border-[var(--border-hairline)]">
               {createdOrder.items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm"
+                  className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-slate-900 dark:text-slate-100">
+                    <p className="truncate font-medium text-[var(--text-primary)]">
                       {item.productNameSnapshot}
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="mt-0.5 font-mono text-xs leading-4 tabular-nums text-[var(--text-muted)]">
                       {item.skuSnapshot} · {item.quantity} × {formatUah(item.unitPrice)}
                     </p>
                   </div>
-                  <span className="shrink-0 font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                  <span className="shrink-0 font-mono text-sm font-medium tabular-nums text-[var(--text-primary)]">
                     {formatUah(item.unitPrice * item.quantity)}
                   </span>
                 </div>
               ))}
               {createdOrder.includeAssembly && (
-                <div className="flex items-center justify-between gap-3 bg-indigo-50/50 px-4 py-2.5 text-sm dark:bg-indigo-950/30">
-                  <span className="font-medium text-indigo-800 dark:text-indigo-200">
+                <div className="flex items-center justify-between gap-3 bg-[var(--accent-soft)] px-4 py-3 text-sm">
+                  <span className="font-medium text-[var(--accent-text)]">
                     Професійна збірка та тестування ПК
                   </span>
-                  <span className="font-semibold tabular-nums text-indigo-800 dark:text-indigo-200">
+                  <span className="font-mono font-medium tabular-nums text-[var(--accent-text)]">
                     {formatUah(createdOrder.assemblyFee)}
                   </span>
                 </div>
               )}
-              <div className="flex items-center justify-between px-4 py-3 text-base font-bold">
+              <div className="flex items-center justify-between gap-3 bg-[var(--bg-page)] px-4 py-3 text-sm font-medium text-[var(--text-primary)]">
                 <span>Разом до сплати</span>
                 <PriceDisplay amount={createdOrder.totalAmount} size="lg" />
               </div>
@@ -212,7 +210,11 @@ export function CheckoutPage() {
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link to={printUrl}>
-              <Button variant="primary" size="lg" leftIcon={<Printer className="h-4 w-4" />}>
+              <Button
+                variant="primary"
+                size="lg"
+                leftIcon={<Printer className="h-4 w-4" strokeWidth={1.5} />}
+              >
                 Друкувати товарний чек (A4)
               </Button>
             </Link>
@@ -237,9 +239,18 @@ export function CheckoutPage() {
   // Empty Cart Guard
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="space-y-6">
+        <div>
+          <div className="inline-flex items-center gap-2 text-xs leading-4 text-[var(--text-secondary)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+            <span className="font-mono">Оформлення · RigLab</span>
+          </div>
+          <h1 className="mt-2 text-2xl leading-tight font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-3xl">
+            Оформлення замовлення
+          </h1>
+        </div>
         <EmptyState
-          icon={<ShoppingBag className="h-7 w-7" />}
+          icon={<ShoppingBag className="h-5 w-5" strokeWidth={1.5} />}
           title="Немає товарів для оформлення"
           description="Додайте комплектуючі до кошика перед переходом до оформлення замовлення."
           action={
@@ -256,46 +267,63 @@ export function CheckoutPage() {
   const total = getTotal();
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-50">
+        <div className="min-w-0">
+          <div className="inline-flex items-center gap-2 text-xs leading-4 text-[var(--text-secondary)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+            <span className="font-mono tabular-nums">
+              Оформлення · {items.length} поз.
+            </span>
+          </div>
+          <h1 className="mt-2 text-2xl leading-tight font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-3xl">
             Оформлення замовлення
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Заповніть контактні дані та оберіть зручний спосіб доставки й оплати.
+          <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
+            Заповніть контактні дані та оберіть зручний спосіб доставки й оплати
           </p>
         </div>
         <Link
           to="/cart"
-          className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-text)] transition-opacity duration-150 hover:opacity-80"
         >
-          ← Повернутися до кошика
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
+          Повернутися до кошика
         </Link>
       </div>
 
       {!user && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-3 text-sm text-indigo-900 dark:border-indigo-900/70 dark:bg-indigo-950/40 dark:text-indigo-200">
-          <div className="flex items-center gap-2">
-            <UserCheck className="h-4 w-4 shrink-0" />
-            <span>
-              Ви оформлюєте замовлення як гість. Хочете зберегти замовлення в особистому кабінеті?
-            </span>
+        <Card padding="sm" className="border-l-[3px] border-l-[var(--accent)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+            <div className="flex items-center gap-2 text-[var(--text-secondary)]">
+              <UserCheck className="h-4 w-4 shrink-0 text-[var(--text-muted)]" strokeWidth={1.5} />
+              <span>
+                Ви оформлюєте замовлення як гість. Хочете зберегти історію в особистому кабінеті?
+              </span>
+            </div>
+            <Link
+              to="/auth?redirect=/checkout"
+              className="shrink-0 font-medium text-[var(--accent-text)] transition-opacity duration-150 hover:opacity-80"
+            >
+              Увійти або зареєструватися
+            </Link>
           </div>
-          <Link to="/auth?redirect=/checkout" className="font-semibold underline">
-            Увійти або зареєструватися
-          </Link>
-        </div>
+        </Card>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Form Column */}
-        <div className="space-y-5 lg:col-span-7">
+        <div className="min-w-0 space-y-5 lg:col-span-7">
           {/* Contact Details */}
           <Card padding="md" className="space-y-4">
-            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-              1. Контактні дані отримувача
-            </h2>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-xs leading-4 tabular-nums text-[var(--text-muted)]">
+                01
+              </span>
+              <h2 className="text-base font-medium text-[var(--text-primary)]">
+                Контактні дані отримувача
+              </h2>
+            </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Input
@@ -332,12 +360,14 @@ export function CheckoutPage() {
 
           {/* Delivery Method */}
           <Card padding="md" className="space-y-4">
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-slate-100">
-              <Truck className="h-4 w-4 text-indigo-500" />
-              2. Доставка
-            </h2>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-xs leading-4 tabular-nums text-[var(--text-muted)]">
+                02
+              </span>
+              <h2 className="text-base font-medium text-[var(--text-primary)]">Доставка</h2>
+            </div>
 
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {DELIVERY_METHODS.map((method) => {
                 const active = deliveryMethod === method;
                 return (
@@ -345,10 +375,10 @@ export function CheckoutPage() {
                     key={method}
                     type="button"
                     onClick={() => handleDeliveryChange(method)}
-                    className={`rounded-xl border px-3.5 py-3 text-left text-sm transition-all cursor-pointer ${
+                    className={`rounded-lg border px-3 py-3 text-left text-sm transition-[border-color,background-color,color] duration-150 ease-[var(--ease-riglab)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer ${
                       active
-                        ? 'border-indigo-600 bg-indigo-50/70 font-semibold text-indigo-900 ring-2 ring-indigo-500/20 dark:border-indigo-500 dark:bg-indigo-950/50 dark:text-indigo-200'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--accent-text)]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {DELIVERY_METHOD_LABELS_UK[method]}
@@ -368,7 +398,7 @@ export function CheckoutPage() {
               name="deliveryAddress"
               value={deliveryAddress}
               onChange={(e) => setDeliveryAddress(e.target.value)}
-              leftIcon={<MapPin className="h-4 w-4" />}
+              leftIcon={<MapPin className="h-4 w-4" strokeWidth={1.5} />}
               placeholder={
                 deliveryMethod === 'NOVA_POSHTA'
                   ? 'м. Львів, відділення №12'
@@ -381,12 +411,14 @@ export function CheckoutPage() {
 
           {/* Payment Method */}
           <Card padding="md" className="space-y-4">
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-slate-100">
-              <CreditCard className="h-4 w-4 text-indigo-500" />
-              3. Спосіб оплати
-            </h2>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-xs leading-4 tabular-nums text-[var(--text-muted)]">
+                03
+              </span>
+              <h2 className="text-base font-medium text-[var(--text-primary)]">Спосіб оплати</h2>
+            </div>
 
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {PAYMENT_METHODS.map((method) => {
                 const active = paymentMethod === method;
                 return (
@@ -394,10 +426,10 @@ export function CheckoutPage() {
                     key={method}
                     type="button"
                     onClick={() => setPaymentMethod(method)}
-                    className={`rounded-xl border px-3.5 py-3 text-left text-sm transition-all cursor-pointer ${
+                    className={`rounded-lg border px-3 py-3 text-left text-sm transition-[border-color,background-color,color] duration-150 ease-[var(--ease-riglab)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer ${
                       active
-                        ? 'border-indigo-600 bg-indigo-50/70 font-semibold text-indigo-900 ring-2 ring-indigo-500/20 dark:border-indigo-500 dark:bg-indigo-950/50 dark:text-indigo-200'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--accent-text)]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {PAYMENT_METHOD_LABELS_UK[method]}
@@ -409,22 +441,33 @@ export function CheckoutPage() {
 
           {/* Extra notes & assembly toggle */}
           <Card padding="md" className="space-y-4">
-            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-              4. Додаткові побажання
-            </h2>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-xs leading-4 tabular-nums text-[var(--text-muted)]">
+                04
+              </span>
+              <h2 className="text-base font-medium text-[var(--text-primary)]">
+                Додаткові побажання
+              </h2>
+            </div>
 
-            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 select-none dark:border-slate-800 dark:bg-slate-950/60">
-              <span className="flex items-center gap-2.5 text-sm font-medium text-slate-800 dark:text-slate-200">
+            <label
+              className={`flex cursor-pointer flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-3 transition-[border-color,background-color] duration-150 ease-[var(--ease-riglab)] select-none ${
+                includeAssembly
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-page)] hover:border-[var(--border-strong)]'
+              }`}
+            >
+              <span className="flex items-center gap-2 text-sm font-medium text-[var(--text-primary)]">
                 <input
                   type="checkbox"
                   checked={includeAssembly}
                   onChange={(e) => setIncludeAssembly(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
                 />
-                <Wrench className="h-4 w-4 text-indigo-500" />
-                Збірка та тестування ПК інженерами RigLab
+                <Wrench className="h-4 w-4 shrink-0 text-[var(--text-muted)]" strokeWidth={1.5} />
+                <span>Збірка та тестування ПК інженерами RigLab</span>
               </span>
-              <span className="text-sm font-bold tabular-nums text-indigo-600 dark:text-indigo-400">
+              <span className="font-mono text-sm font-medium tabular-nums text-[var(--accent-text)]">
                 +{formatUah(ASSEMBLY_FEE_UAH)}
               </span>
             </label>
@@ -432,7 +475,7 @@ export function CheckoutPage() {
             <div>
               <label
                 htmlFor="order-notes"
-                className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="mb-2 block text-sm font-medium text-[var(--text-secondary)]"
               >
                 Коментар до замовлення (необов’язково)
               </label>
@@ -442,63 +485,65 @@ export function CheckoutPage() {
                 maxLength={500}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Наприклад: прошу оновити BIOS під Ryzen 7000 перед відправкою..."
-                className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                placeholder="Наприклад: оновити BIOS під Ryzen 7000 перед відправкою"
+                className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-[border-color,box-shadow] duration-150 ease-[var(--ease-riglab)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)]"
               />
             </div>
           </Card>
         </div>
 
         {/* Sticky Order Summary */}
-        <aside className="lg:col-span-5">
+        <aside className="min-w-0 lg:col-span-5">
           <Card padding="md" className="space-y-4 lg:sticky lg:top-20">
-            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-              Ваше замовлення
-            </h2>
+            <h2 className="text-base font-medium text-[var(--text-primary)]">Ваше замовлення</h2>
 
-            <div className="max-h-80 space-y-2.5 overflow-y-auto pr-1">
+            <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
               {items.map(({ product, quantity }) => (
                 <div
                   key={product.id}
-                  className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-2.5 dark:bg-slate-950/60"
+                  className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] p-3"
                 >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <img
-                      src={product.imageUrl}
-                      alt={product.name}
-                      className="h-11 w-11 shrink-0 rounded-lg bg-white object-contain p-1 dark:bg-slate-900"
-                    />
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-studio)] p-1">
+                      <img
+                        src={product.imageUrl}
+                        alt={product.name}
+                        className="h-full w-full object-contain mix-blend-multiply"
+                      />
+                    </div>
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      <p className="truncate text-xs leading-4 font-medium text-[var(--text-primary)]">
                         {product.name}
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <p className="mt-1 font-mono text-xs leading-4 tabular-nums text-[var(--text-muted)]">
                         {quantity} × {formatUah(product.price)}
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 text-xs font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                  <span className="shrink-0 font-mono text-xs font-medium tabular-nums text-[var(--text-primary)]">
                     {formatUah(product.price * quantity)}
                   </span>
                 </div>
               ))}
             </div>
 
-            <dl className="space-y-2 border-t border-slate-200 pt-3 text-sm dark:border-slate-800">
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+            <dl className="space-y-2 border-t border-[var(--border-hairline)] pt-3 text-sm">
+              <div className="flex justify-between gap-2 text-[var(--text-secondary)]">
                 <dt>Вартість комплектуючих</dt>
-                <dd className="font-semibold tabular-nums">{formatUah(subtotal)}</dd>
+                <dd className="font-mono font-medium tabular-nums text-[var(--text-primary)]">
+                  {formatUah(subtotal)}
+                </dd>
               </div>
               {includeAssembly && (
-                <div className="flex justify-between text-indigo-700 dark:text-indigo-300">
+                <div className="flex justify-between gap-2 text-[var(--accent-text)]">
                   <dt>Збірка та тестування ПК</dt>
-                  <dd className="font-semibold tabular-nums">{formatUah(ASSEMBLY_FEE_UAH)}</dd>
+                  <dd className="font-mono font-medium tabular-nums">
+                    {formatUah(ASSEMBLY_FEE_UAH)}
+                  </dd>
                 </div>
               )}
-              <div className="flex items-baseline justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
-                <dt className="text-base font-bold text-slate-900 dark:text-slate-100">
-                  До сплати
-                </dt>
+              <div className="flex items-baseline justify-between gap-2 border-t border-[var(--border-hairline)] pt-3">
+                <dt className="text-sm font-medium text-[var(--text-primary)]">До сплати</dt>
                 <dd>
                   <PriceDisplay amount={total} size="xl" />
                 </dd>
@@ -506,8 +551,8 @@ export function CheckoutPage() {
             </dl>
 
             {error && (
-              <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-200">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <div className="flex items-start gap-2 rounded-lg border border-[var(--danger-border)] bg-[var(--danger-soft)] p-3 text-xs leading-5 text-[var(--danger)]">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} />
                 <span>{error}</span>
               </div>
             )}
@@ -522,8 +567,8 @@ export function CheckoutPage() {
               Підтвердити замовлення
             </Button>
 
-            <p className="text-center text-[11px] text-slate-400">
-              Складські залишки списуються атомарно під час підтвердження замовлення.
+            <p className="text-center text-xs leading-4 text-[var(--text-muted)]">
+              Складські залишки списуються атомарно під час підтвердження замовлення
             </p>
           </Card>
         </aside>

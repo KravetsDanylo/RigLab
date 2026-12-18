@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  ArrowLeft,
   ArrowRight,
   Minus,
   Plus,
@@ -40,9 +41,18 @@ export function CartPage() {
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="space-y-6">
+        <div>
+          <div className="inline-flex items-center gap-2 text-xs leading-4 text-[var(--text-secondary)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+            <span className="font-mono tabular-nums">Кошик RigLab · 0 позицій</span>
+          </div>
+          <h1 className="mt-2 text-2xl leading-tight font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-3xl">
+            Кошик замовлення
+          </h1>
+        </div>
         <EmptyState
-          icon={<ShoppingBag className="h-7 w-7" />}
+          icon={<ShoppingBag className="h-5 w-5" strokeWidth={1.5} />}
           title="Ваш кошик порожній"
           description="Додайте комплектуючі з каталогу або зберіть готову конфігурацію в інтерактивному конфігураторі ПК."
           action={
@@ -51,7 +61,10 @@ export function CartPage() {
                 <Button variant="primary">Перейти в каталог</Button>
               </Link>
               <Link to="/configurator">
-                <Button variant="outline" leftIcon={<Wrench className="h-4 w-4" />}>
+                <Button
+                  variant="outline"
+                  leftIcon={<Wrench className="h-4 w-4" strokeWidth={1.5} />}
+                >
                   Відкрити конфігуратор ПК
                 </Button>
               </Link>
@@ -63,14 +76,22 @@ export function CartPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-50">
+        <div className="min-w-0">
+          <div className="inline-flex items-center gap-2 text-xs leading-4 text-[var(--text-secondary)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+            <span className="font-mono tabular-nums">Кошик RigLab · {totalItems} од.</span>
+          </div>
+          <h1 className="mt-2 text-2xl leading-tight font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-3xl">
             Кошик замовлення
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            У кошику {totalItems} од. товару. Залишки перевіряються автоматично.
+          <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
+            У кошику{' '}
+            <span className="font-mono font-medium tabular-nums text-[var(--text-primary)]">
+              {totalItems}
+            </span>{' '}
+            од. товару · складські залишки перевіряються автоматично
           </p>
         </div>
 
@@ -81,74 +102,78 @@ export function CartPage() {
             clearCart();
             pushToast('Кошик очищено', 'info');
           }}
-          leftIcon={<Trash2 className="h-4 w-4" />}
-          className="text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400"
+          leftIcon={<Trash2 className="h-4 w-4" strokeWidth={1.5} />}
+          className="text-[var(--text-muted)] hover:text-[var(--danger)]"
         >
           Очистити кошик
         </Button>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Cart items + Assembly card */}
-        <div className="space-y-4 lg:col-span-8">
+        <div className="min-w-0 space-y-4 lg:col-span-8">
           <div className="space-y-3">
             {items.map(({ product, quantity }) => {
               const lineTotal = product.price * quantity;
               const atMax = quantity >= product.stock;
 
               return (
-                <Card key={product.id} padding="sm" className="sm:p-4">
+                <Card key={product.id} padding="sm">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                     <Link
                       to={`/product/${product.id}`}
-                      className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-800 dark:bg-slate-800/40"
+                      className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-studio)] p-2"
                     >
                       <img
                         src={product.imageUrl}
                         alt={product.name}
-                        className="h-full w-full object-contain"
+                        className="h-full w-full object-contain mix-blend-multiply"
                       />
                     </Link>
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                      <div className="flex flex-wrap items-center gap-2 text-xs leading-4 text-[var(--text-secondary)]">
                         <span className="font-medium">{product.categoryNameUk}</span>
-                        <span>•</span>
-                        <span className="font-mono">{product.sku}</span>
+                        <span className="text-[var(--text-muted)]" aria-hidden="true">
+                          ·
+                        </span>
+                        <span className="font-mono tabular-nums text-[var(--text-muted)]">
+                          {product.sku}
+                        </span>
                         <StatusBadge kind="stock" stock={product.stock} showCount />
                       </div>
 
                       <Link
                         to={`/product/${product.id}`}
-                        className="mt-1 block text-sm font-bold text-slate-900 transition-colors hover:text-indigo-600 sm:text-base dark:text-slate-100 dark:hover:text-indigo-400"
+                        className="mt-1 block text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:text-[var(--accent-text)] sm:text-base"
                       >
                         {product.name}
                       </Link>
 
-                      <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      <div className="mt-1 text-xs leading-4 text-[var(--text-muted)]">
                         Ціна за одиницю:{' '}
-                        <span className="font-semibold tabular-nums text-slate-700 dark:text-slate-300">
+                        <span className="font-mono font-medium tabular-nums text-[var(--text-secondary)]">
                           {formatUah(product.price)}
                         </span>
                       </div>
                     </div>
 
                     {/* Quantity + Subtotal + Delete */}
-                    <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-3 sm:shrink-0 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0 dark:border-slate-800">
+                    <div className="flex items-center justify-between gap-4 border-t border-[var(--border-hairline)] pt-3 sm:shrink-0 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
                       <PriceDisplay amount={lineTotal} size="md" />
 
                       <div className="flex items-center gap-2">
-                        <div className="inline-flex items-center rounded-lg border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950">
+                        <div className="inline-flex items-center overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)]">
                           <button
                             type="button"
                             onClick={() => updateQuantity(product.id, quantity - 1)}
                             disabled={quantity <= 1}
                             aria-label="Зменшити кількість"
-                            className="flex h-8 w-8 items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+                            className="flex h-8 w-8 items-center justify-center text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
                           >
-                            <Minus className="h-3.5 w-3.5" />
+                            <Minus className="h-4 w-4" strokeWidth={1.5} />
                           </button>
-                          <span className="w-9 text-center text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                          <span className="w-9 border-x border-[var(--border-hairline)] text-center font-mono text-sm font-medium tabular-nums text-[var(--text-primary)]">
                             {quantity}
                           </span>
                           <button
@@ -157,9 +182,9 @@ export function CartPage() {
                             disabled={atMax}
                             aria-label="Збільшити кількість"
                             title={atMax ? `На складі доступно ${product.stock} шт.` : 'Додати 1 шт.'}
-                            className="flex h-8 w-8 items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
+                            className="flex h-8 w-8 items-center justify-center text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
                           >
-                            <Plus className="h-3.5 w-3.5" />
+                            <Plus className="h-4 w-4" strokeWidth={1.5} />
                           </button>
                         </div>
 
@@ -171,9 +196,9 @@ export function CartPage() {
                             pushToast(`«${product.name}» видалено з кошика`, 'info');
                           }}
                           aria-label={`Видалити ${product.name}`}
-                          className="px-2 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
+                          className="w-8 px-0 text-[var(--text-muted)] hover:text-[var(--danger)]"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                         </Button>
                       </div>
                     </div>
@@ -186,30 +211,28 @@ export function CartPage() {
           {/* Professional PC Assembly Option */}
           <Card
             padding="md"
-            className={`transition-colors ${
-              includeAssembly
-                ? 'border-indigo-300 bg-indigo-50/50 dark:border-indigo-700 dark:bg-indigo-950/30'
-                : ''
+            className={`transition-[border-color,background-color] duration-150 ease-[var(--ease-riglab)] ${
+              includeAssembly ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : ''
             }`}
           >
-            <label className="flex cursor-pointer items-start gap-3.5 select-none">
+            <label className="flex cursor-pointer items-start gap-3 select-none">
               <input
                 type="checkbox"
                 checked={includeAssembly}
                 onChange={(e) => setIncludeAssembly(e.target.checked)}
-                className="mt-1 h-4.5 w-4.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                className="mt-0.5 h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
               />
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
-                    <Wrench className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                  <span className="flex items-center gap-2 text-sm font-medium text-[var(--text-primary)]">
+                    <Wrench className="h-4 w-4 shrink-0 text-[var(--text-muted)]" strokeWidth={1.5} />
                     Професійна збірка та стрес-тестування ПК
                   </span>
-                  <span className="text-sm font-extrabold tabular-nums text-indigo-700 dark:text-indigo-300">
+                  <span className="font-mono text-sm font-medium tabular-nums text-[var(--accent-text)]">
                     +{formatUah(ASSEMBLY_FEE_UAH)}
                   </span>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
                   Інженери RigLab виконають охайний кабель-менеджмент, оновлення BIOS, налаштування
                   профілів XMP/EXPO та 2-годинне стрес-тестування під навантаженням із гарантією.
                 </p>
@@ -219,30 +242,36 @@ export function CartPage() {
         </div>
 
         {/* Summary Sidebar */}
-        <aside className="lg:col-span-4">
+        <aside className="min-w-0 lg:col-span-4">
           <Card padding="md" className="space-y-4 lg:sticky lg:top-20">
-            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+            <h2 className="text-base font-medium text-[var(--text-primary)]">
               Підсумок замовлення
             </h2>
 
-            <dl className="space-y-2.5 text-sm">
-              <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
+            <dl className="space-y-3 text-sm">
+              <div className="flex items-center justify-between gap-2 text-[var(--text-secondary)]">
                 <dt>Товари ({totalItems} шт.)</dt>
-                <dd className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                <dd className="font-mono font-medium tabular-nums text-[var(--text-primary)]">
                   {formatUah(subtotal)}
                 </dd>
               </div>
 
-              <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
+              <div className="flex items-center justify-between gap-2 text-[var(--text-secondary)]">
                 <dt>Збірка та тестування ПК</dt>
-                <dd className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                <dd
+                  className={
+                    includeAssembly
+                      ? 'font-mono font-medium tabular-nums text-[var(--text-primary)]'
+                      : 'text-[var(--text-muted)]'
+                  }
+                >
                   {includeAssembly ? formatUah(ASSEMBLY_FEE_UAH) : 'Не обрано'}
                 </dd>
               </div>
 
-              <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
-                <div className="flex items-baseline justify-between">
-                  <dt className="text-base font-bold text-slate-900 dark:text-slate-100">
+              <div className="border-t border-[var(--border-hairline)] pt-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <dt className="text-sm font-medium text-[var(--text-primary)]">
                     Разом до сплати
                   </dt>
                   <dd>
@@ -253,7 +282,7 @@ export function CartPage() {
             </dl>
 
             {hasStockConflict && (
-              <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300">
+              <p className="rounded-lg border border-[var(--danger-border)] bg-[var(--danger-soft)] p-3 text-xs leading-5 text-[var(--danger)]">
                 У кошику є товари, кількість яких перевищує складський залишок. Зменште кількість
                 або видаліть відсутні позиції.
               </p>
@@ -264,30 +293,34 @@ export function CartPage() {
               size="lg"
               disabled={hasStockConflict}
               onClick={() => navigate('/checkout')}
-              rightIcon={<ArrowRight className="h-4 w-4" />}
+              rightIcon={<ArrowRight className="h-4 w-4" strokeWidth={1.5} />}
               className="w-full"
             >
               Оформити замовлення
             </Button>
 
-            <div className="flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-slate-950/60 dark:text-slate-400">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <div className="flex items-start gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] p-3 text-xs leading-5 text-[var(--text-secondary)]">
+              <ShieldCheck
+                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--positive)]"
+                strokeWidth={1.5}
+              />
               <span>
                 Офіційна гарантія від 24 до 60 місяців. Після оформлення доступний товарний чек у
                 форматі A4 для друку.
               </span>
             </div>
 
-            <div className="flex justify-between pt-1 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs leading-4">
               <Link
                 to="/catalog"
-                className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                className="inline-flex items-center gap-1.5 font-medium text-[var(--accent-text)] transition-opacity duration-150 hover:opacity-80"
               >
-                ← Продовжити покупки
+                <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
+                Продовжити покупки
               </Link>
               <Link
                 to="/configurator"
-                className="font-medium text-slate-600 hover:underline dark:text-slate-400"
+                className="font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
               >
                 Конфігуратор ПК
               </Link>
