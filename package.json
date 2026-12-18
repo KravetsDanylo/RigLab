@@ -1,0 +1,28 @@
+{
+  "name": "riglab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RigLab — Веб-орієнтована інформаційна система для вибору та реалізації комплектуючих комп’ютерної техніки",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "npm --workspace=shared run build && concurrently -n api,web -c blue,green \"npm --workspace=server run dev\" \"npm --workspace=client run dev\"",
+    "build": "npm --workspace=shared run build && npm --workspace=server run build && npm --workspace=client run build",
+    "start": "npm --workspace=server run start",
+    "test": "npm --workspace=shared run build && npm --workspace=server run test",
+    "typecheck": "npm --workspace=shared run build && npm --workspace=server run typecheck && npm --workspace=client run typecheck",
+    "db:generate": "prisma generate --schema=server/prisma/schema.prisma",
+    "db:migrate": "prisma migrate dev --schema=server/prisma/schema.prisma",
+    "db:seed": "npm --workspace=shared run build && npm --workspace=server run db:seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.3"
+  }
+}

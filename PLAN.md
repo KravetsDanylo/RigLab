@@ -7,12 +7,12 @@
 ## Етап 0: Інфраструктура та каркас монорепо
 - [x] Ініціалізувати Git (`main`), `.gitignore`, GitHub Actions CI (`.github/workflows/ci.yml`) та створити початковий коміт фундаменту.
 - [x] Підключити віддалений репозиторій GitHub (`origin`) і залити початковий коміт.
-- [ ] Створити кореневий `package.json` з npm workspaces (`shared`, `server`, `client`) та скриптами (`dev`, `build`, `start`, `test`, `typecheck`, `db:migrate`, `db:seed`).
-- [ ] Створити `docker-compose.yml` для PostgreSQL 16 + `.env.example`.
-- [ ] Налаштувати пакет `shared/` (спільні TypeScript-типи категорій, ролей, статусів, `ProductSpecs`, API-контрактів).
-- [ ] Ініціалізувати `server/` (Express + TypeScript + `tsx` + Zod + `helmet` + `cors` + централізований `errorHandler` + `/api/health`).
-- [ ] Ініціалізувати `client/` (React 19 + Vite + TypeScript + Tailwind CSS v4 + React Router + Zustand + proxy `/api` → `localhost:4000`).
-- [ ] Перевірити `npm install`, запуск PostgreSQL через `docker compose up -d`, `npm run typecheck` і `/api/health`.
+- [x] Створити кореневий `package.json` з npm workspaces (`shared`, `server`, `client`) та скриптами (`dev`, `build`, `start`, `test`, `typecheck`, `db:migrate`, `db:seed`).
+- [x] Створити `docker-compose.yml` для PostgreSQL 16 + `.env.example`.
+- [x] Налаштувати пакет `shared/` (спільні TypeScript-типи категорій, ролей, статусів, `ProductSpecs`, API-контрактів).
+- [x] Ініціалізувати `server/` (Express + TypeScript + `tsx` + Zod + `helmet` + `cors` + централізований `errorHandler` + `/api/health`).
+- [x] Ініціалізувати `client/` (React 19 + Vite + TypeScript + Tailwind CSS v4 + React Router + Zustand + proxy `/api` → `localhost:4000`).
+- [x] Перевірити `npm install`, запуск PostgreSQL через `docker compose up -d`, `npm run typecheck` і `/api/health`.
 
 ## Етап 1: База даних, локальні зображення та Seed-дані
 - [ ] Описати `server/prisma/schema.prisma` (8 таблиць: `User`, `Category`, `Product`, `Review`, `SavedBuild`, `SavedBuildItem`, `Order`, `OrderItem`, індекси).
