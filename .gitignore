@@ -31,3 +31,6 @@ Thumbs.db
 
 # Coursework reference PDFs in project root (kept local, excluded from GitHub)
 /*.pdf
+
+# Local-only UI audit skill
+.agents/skills/unslop/

@@ -108,3 +108,4 @@ kursach/
 - `.agents/skills/feature-verify/SKILL.md` — після реалізації кожної фічі/етапу для повної верифікації.
 - `.agents/skills/git-workflow/SKILL.md` — при комітах, пушах на GitHub та оновленні GitHub Actions CI.
 - `.agents/skills/coursework-docs/SKILL.md` — при генерації/оновленні Mermaid-діаграм, таблиць тестування та матеріалів для пояснювальної записки.
+- `.agents/skills/unslop/SKILL.md` — локальний скіл (ігнорується в `.gitignore`): використовувати для поекранного UI-аудиту та полірування вже зверстаних сторінок на Етапі 6.5, не порушуючи правила `AGENTS.md` та `ui-design-system` (українська локалізація, світла тема за замовчуванням + робочий Dark Mode, узгодження токенів у `client/src/styles/index.css` і спільних компонентів у `components/ui/` та `components/common/`, без зміни бізнес-логіки й із сумісністю під майбутні стилі `@media print`).
