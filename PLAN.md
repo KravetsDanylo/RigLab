@@ -22,11 +22,11 @@
 - [x] Перевірити ідемпотентність `npm run db:seed`.
 
 ## Етап 2: Алгоритмічне ядро та математична модель
-- [ ] Реалізувати `server/src/engines/powerCalculator.ts` (розрахунок $P_{\text{total}}$, $P_{\text{req}}$ із коефіцієнтом запасу 1.3 та % завантаження БЖ).
-- [ ] Реалізувати `server/src/engines/compatibilityEngine.ts` (усі 8 правил перевірки сумісності + допоміжна фільтрація сумісних кандидатів для слота).
-- [ ] Реалізувати `server/src/engines/balanceAnalyzer.ts` (індекс балансу CPU/GPU та виявлення bottleneck).
-- [ ] Реалізувати `server/src/engines/autoBuildEngine.ts` (нормалізація, лінійна згортка $S(c)$, профілі `GAMING`/`WORKSTATION`/`OFFICE`, оптимізація під бюджет і гарантія сумісності).
-- [ ] Написати повний набір unit-тестів Vitest у `server/src/tests/engines.test.ts` (всі 8 правил, крайні випадки, 3 сценарії автопідбору) і переконатися, що всі проходять.
+- [x] Реалізувати `server/src/engines/powerCalculator.ts` (розрахунок $P_{\text{total}}$, $P_{\text{req}}$ із коефіцієнтом запасу 1.3 та % завантаження БЖ).
+- [x] Реалізувати `server/src/engines/compatibilityEngine.ts` (усі 8 правил перевірки сумісності + допоміжна фільтрація сумісних кандидатів для слота).
+- [x] Реалізувати `server/src/engines/balanceAnalyzer.ts` (індекс балансу CPU/GPU та виявлення bottleneck).
+- [x] Реалізувати `server/src/engines/autoBuildEngine.ts` (нормалізація, лінійна згортка $S(c)$, профілі `GAMING`/`WORKSTATION`/`OFFICE`, оптимізація під бюджет і гарантія сумісності).
+- [x] Написати повний набір unit-тестів Vitest у `server/src/tests/engines.test.ts` (всі 8 правил, крайні випадки, 3 сценарії автопідбору) і переконатися, що всі проходять.
 
 ## Етап 3: Backend REST API та інтеграційні тести
 - [ ] Реалізувати Auth (`/api/auth/register`, `/login`, `/me`) + middleware `requireAuth`, `optionalAuth`, `requireAdmin`.

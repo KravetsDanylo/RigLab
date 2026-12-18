@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { CATEGORY_SLUGS, type CategorySlug } from '@riglab/shared';
+import { CATEGORY_SLUGS, type CategorySlug, type ProductDto, type ProductSpecs } from '@riglab/shared';
+import { generateAutoBuild } from '../engines/index.js';
 import { prisma } from '../lib/prisma.js';
 import { parseProductSpecs } from '../validators/specs.js';
 
@@ -49,5 +50,53 @@ describe('Database Seed & Local Assets Integrity', () => {
     expect(admin?.role).toBe('ADMIN');
     expect(buildsCount).toBeGreaterThanOrEqual(2);
     expect(ordersCount).toBeGreaterThanOrEqual(5);
+  });
+
+  it('produces valid 0-error AutoBuild configurations from the 72 seeded catalog products across all 3 scenarios', async () => {
+    const records = await prisma.product.findMany({ include: { category: true } });
+    const catalog: ProductDto[] = records.map((p) => ({
+      id: p.id,
+      sku: p.sku,
+      name: p.name,
+      brand: p.brand,
+      categoryId: p.categoryId,
+      categorySlug: p.category.slug as CategorySlug,
+      categoryNameUk: p.category.nameUk,
+      price: p.price,
+      stock: p.stock,
+      tdpWatts: p.tdpWatts,
+      performanceScore: p.performanceScore,
+      rating: p.rating,
+      reviewsCount: p.reviewsCount,
+      imageUrl: p.imageUrl,
+      description: p.description,
+      specs: p.specs as unknown as ProductSpecs,
+      isActive: p.isActive,
+      createdAt: p.createdAt.toISOString(),
+    }));
+
+    const office = generateAutoBuild(catalog, { budget: 22000, purpose: 'OFFICE', platform: 'ANY' });
+    expect(office.validation.isCompatible).toBe(true);
+    expect(office.totalPrice).toBeLessThanOrEqual(22000);
+    expect(office.slots.gpu).toBeUndefined();
+
+    const gamingMid = generateAutoBuild(catalog, { budget: 45000, purpose: 'GAMING', platform: 'AMD' });
+    expect(gamingMid.validation.isCompatible).toBe(true);
+    expect(gamingMid.totalPrice).toBeLessThanOrEqual(45000);
+    expect(gamingMid.slots.gpu).toBeDefined();
+
+    const gamingHigh = generateAutoBuild(catalog, { budget: 110000, purpose: 'GAMING', platform: 'ANY' });
+    expect(gamingHigh.validation.isCompatible).toBe(true);
+    expect(gamingHigh.totalPrice).toBeLessThanOrEqual(110000);
+    expect(gamingHigh.overallScore).toBeGreaterThanOrEqual(gamingMid.overallScore);
+
+    const workstation = generateAutoBuild(catalog, {
+      budget: 85000,
+      purpose: 'WORKSTATION',
+      platform: 'INTEL',
+    });
+    expect(workstation.validation.isCompatible).toBe(true);
+    expect(workstation.totalPrice).toBeLessThanOrEqual(85000);
+    expect(workstation.slots.cpu?.brand).toBe('Intel');
   });
 });
