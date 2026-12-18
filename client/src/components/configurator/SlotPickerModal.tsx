@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Check, CheckCircle2, Search, ShieldAlert, SlidersHorizontal } from 'lucide-react';
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Search,
+  ShieldAlert,
+  SlidersHorizontal,
+} from 'lucide-react';
 import {
   CATEGORY_LABELS_UK,
   type CategorySlug,
@@ -131,29 +138,29 @@ export function SlotPickerModal({ slot, onClose }: SlotPickerModalProps) {
     >
       <div className="space-y-4">
         {/* Filter bar */}
-        <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-950/60">
-          <div className="flex-1">
+        <div className="flex flex-col gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-3 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Пошук за назвою, брендом або SKU..."
-              leftIcon={<Search className="h-4 w-4" />}
+              placeholder="Пошук за назвою, брендом або SKU"
+              leftIcon={<Search className="h-4 w-4" strokeWidth={1.5} />}
               aria-label="Пошук комплектуючого для слота"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 select-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+            <label className="flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm font-medium text-[var(--text-primary)] select-none">
               <input
                 type="checkbox"
                 checked={onlyCompatible}
                 onChange={(e) => setOnlyCompatible(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
               />
               <span>Лише сумісні</span>
             </label>
 
-            <div className="w-48">
+            <div className="w-full sm:w-48">
               <Select
                 aria-label="Сортування кандидатів"
                 value={sortMode}
@@ -170,13 +177,15 @@ export function SlotPickerModal({ slot, onClose }: SlotPickerModalProps) {
 
         {/* Summary row */}
         {!loading && !error && (
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs leading-4 text-[var(--text-secondary)]">
             <span>
-              Знайдено моделей: <strong className="text-slate-900 dark:text-slate-100">{sortedCandidates.length}</strong>
+              Знайдено моделей:{' '}
+              <span className="font-mono font-medium tabular-nums text-[var(--text-primary)]">
+                {sortedCandidates.length}
+              </span>
             </span>
             {onlyCompatible && otherSlotsCount > 0 && (
-              <Badge tone="emerald">
-                <CheckCircle2 className="h-3.5 w-3.5" />
+              <Badge tone="emerald" dot>
                 Показано лише сумісні позиції
               </Badge>
             )}
@@ -192,13 +201,13 @@ export function SlotPickerModal({ slot, onClose }: SlotPickerModalProps) {
           </div>
         ) : error ? (
           <EmptyState
-            icon={<ShieldAlert className="h-7 w-7" />}
+            icon={<ShieldAlert className="h-5 w-5" strokeWidth={1.5} />}
             title="Помилка завантаження"
             description={error}
           />
         ) : sortedCandidates.length === 0 ? (
           <EmptyState
-            icon={<SlidersHorizontal className="h-7 w-7" />}
+            icon={<SlidersHorizontal className="h-5 w-5" strokeWidth={1.5} />}
             title="Підходящих комплектуючих не знайдено"
             description={
               onlyCompatible
@@ -222,24 +231,36 @@ export function SlotPickerModal({ slot, onClose }: SlotPickerModalProps) {
 
               const compatibilityNote =
                 errors.length > 0 ? (
-                  <div className="rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800 dark:border-rose-900/70 dark:bg-rose-950/50 dark:text-rose-200">
-                    <div className="flex items-center gap-1.5 font-semibold">
-                      <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-                      <span>Несумісно ({errors.map((e) => e.ruleCode).join(', ')})</span>
+                  <div className="rounded-lg border border-[var(--danger-border)] bg-[var(--danger-soft)] p-3 text-xs leading-5">
+                    <div className="flex items-center gap-2 font-medium text-[var(--danger)]">
+                      <ShieldAlert className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                      <span>
+                        Несумісно (
+                        <span className="font-mono">
+                          {errors.map((e) => e.ruleCode).join(', ')}
+                        </span>
+                        )
+                      </span>
                     </div>
-                    <p className="mt-1 leading-snug">{errors[0]!.message}</p>
+                    <p className="mt-1 text-[var(--text-primary)]">{errors[0]!.message}</p>
                   </div>
                 ) : warnings.length > 0 ? (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-800 dark:border-amber-900/70 dark:bg-amber-950/50 dark:text-amber-200">
-                    <div className="flex items-center gap-1.5 font-semibold">
-                      <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                      <span>Попередження ({warnings.map((w) => w.ruleCode).join(', ')})</span>
+                  <div className="rounded-lg border border-[var(--warning-border)] bg-[var(--warning-soft)] p-3 text-xs leading-5">
+                    <div className="flex items-center gap-2 font-medium text-[var(--warning)]">
+                      <AlertTriangle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                      <span>
+                        Попередження (
+                        <span className="font-mono">
+                          {warnings.map((w) => w.ruleCode).join(', ')}
+                        </span>
+                        )
+                      </span>
                     </div>
-                    <p className="mt-1 leading-snug">{warnings[0]!.message}</p>
+                    <p className="mt-1 text-[var(--text-primary)]">{warnings[0]!.message}</p>
                   </div>
                 ) : otherSlotsCount > 0 ? (
-                  <div className="flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                  <div className="flex items-center gap-2 rounded-lg border border-[var(--positive-border)] bg-[var(--positive-soft)] px-3 py-2 text-xs leading-4 font-medium text-[var(--positive)]">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                     <span>Сумісно з поточною збіркою</span>
                   </div>
                 ) : null;
@@ -261,7 +282,9 @@ export function SlotPickerModal({ slot, onClose }: SlotPickerModalProps) {
                       }
                       size="sm"
                       onClick={() => handleSelect(candidate)}
-                      leftIcon={isSelected ? <Check className="h-3.5 w-3.5" /> : undefined}
+                      leftIcon={
+                        isSelected ? <Check className="h-4 w-4" strokeWidth={1.75} /> : undefined
+                      }
                       className="w-full"
                     >
                       {isSelected

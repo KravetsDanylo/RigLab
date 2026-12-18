@@ -63,7 +63,7 @@
 
 ## Етап 6.5: UI-аудит та полірування інтерфейсу (unslop)
 - [x] 1. Аудит і полірування спільного каркасу (`Header`, `Footer`, `ToastContainer`, базові компоненти в `components/ui/` та `components/common/`, токени в `styles/index.css`) та Головної (`/`).
-- [ ] 2. Полірування Конфігуратора ПК (`/configurator`) і його модулів (`SlotPickerModal`, `BuildAnalyticsSidebar`, `AutoBuildModal`, `SaveBuildModal`).
+- [x] 2. Полірування Конфігуратора ПК (`/configurator`) і його модулів (`SlotPickerModal`, `BuildAnalyticsSidebar`, `AutoBuildModal`, `SaveBuildModal`).
 - [ ] 3. Полірування Каталогу (`/catalog`), Картки товару (`/product/:id`) та Порівняння (`/compare`).
 - [ ] 4. Полірування Кошика (`/cart`), Checkout (`/checkout`), Входу/Реєстрації (`/auth`) та Особистого кабінету (`/profile`).
 - [ ] 5. Полірування Адмін-панелі (`/admin`: `AdminAnalyticsTab`, `AdminOrdersTab`, `AdminProductsTab`, `ProductFormModal`) + фінальна перевірка Light/Dark тем і адаптивності (360px / 768px / 1280px).

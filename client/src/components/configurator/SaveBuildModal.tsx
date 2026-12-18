@@ -55,7 +55,7 @@ export function SaveBuildModal({ open, onClose }: SaveBuildModalProps) {
 
     const trimmed = name.trim();
     if (trimmed.length < 2) {
-      setError('Введіть назву збірки (щонайменше 2 символи).');
+      setError('Введіть назву збірки (щонайменше 2 символи)');
       return;
     }
 
@@ -89,7 +89,7 @@ export function SaveBuildModal({ open, onClose }: SaveBuildModalProps) {
     >
       {!token ? (
         <div className="space-y-4 py-2 text-center">
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+          <p className="text-sm leading-6 text-[var(--text-secondary)]">
             Щоб зберігати збірки ПК у своєму профілі, увійдіть в обліковий запис або зареєструйтесь.
             Ваша поточна конфігурація збережеться локально в браузері.
           </p>
@@ -98,7 +98,7 @@ export function SaveBuildModal({ open, onClose }: SaveBuildModalProps) {
               Пізніше
             </Button>
             <Link to="/auth?redirect=/configurator" onClick={onClose}>
-              <Button variant="primary" leftIcon={<LogIn className="h-4 w-4" />}>
+              <Button variant="primary" leftIcon={<LogIn className="h-4 w-4" strokeWidth={1.5} />}>
                 Увійти / Реєстрація
               </Button>
             </Link>
@@ -106,12 +106,17 @@ export function SaveBuildModal({ open, onClose }: SaveBuildModalProps) {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/60">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] px-4 py-3">
             <div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">
-                Компонентів: {getSelectedCount()} / 8
+              <div className="text-xs leading-4 text-[var(--text-secondary)]">
+                Компонентів:{' '}
+                <span className="font-mono font-medium tabular-nums text-[var(--text-primary)]">
+                  {getSelectedCount()} / 8
+                </span>
               </div>
-              <PriceDisplay amount={getTotalPrice()} size="md" />
+              <div className="mt-1">
+                <PriceDisplay amount={getTotalPrice()} size="md" />
+              </div>
             </div>
             {validation && <StatusBadge kind="compatibility" status={validation.status} />}
           </div>
@@ -140,12 +145,12 @@ export function SaveBuildModal({ open, onClose }: SaveBuildModalProps) {
           </Select>
 
           {error && (
-            <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300">
+            <p className="rounded-lg border border-[var(--danger-border)] bg-[var(--danger-soft)] px-3 py-2 text-xs leading-5 text-[var(--danger)]">
               {error}
             </p>
           )}
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2 border-t border-[var(--border-hairline)] pt-4">
             <Button type="button" variant="ghost" onClick={onClose}>
               Скасувати
             </Button>
@@ -153,7 +158,7 @@ export function SaveBuildModal({ open, onClose }: SaveBuildModalProps) {
               type="submit"
               variant="primary"
               loading={saving}
-              leftIcon={<Save className="h-4 w-4" />}
+              leftIcon={<Save className="h-4 w-4" strokeWidth={1.5} />}
             >
               Зберегти збірку
             </Button>
