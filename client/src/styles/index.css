@@ -2,8 +2,162 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Cascadia Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Neutral Ink-Graphite Surface Ramp (Light — default) */
+  --bg-page: #f6f7f9;
+  --bg-surface: #ffffff;
+  --bg-raised: #eef1f5;
+  --bg-subtle: #e4e8ef;
+  --bg-studio: #eef1f5;
+
+  /* Hairline Borders */
+  --border-hairline: rgba(17, 22, 31, 0.09);
+  --border-strong: rgba(17, 22, 31, 0.16);
+
+  /* Three Text Roles */
+  --text-primary: #11161f;
+  --text-secondary: #475467;
+  --text-muted: #667085;
+
+  /* Single Precision Accent (Blueprint Cobalt) */
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-active: #1e3a8a;
+  --accent-soft: rgba(29, 78, 216, 0.08);
+  --accent-border: rgba(29, 78, 216, 0.22);
+  --accent-text: #1d4ed8;
+
+  /* Toned Semantic States */
+  --positive: #15803d;
+  --positive-soft: rgba(21, 128, 61, 0.09);
+  --positive-border: rgba(21, 128, 61, 0.22);
+
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, 0.09);
+  --warning-border: rgba(180, 83, 9, 0.24);
+
+  --danger: #b91c1c;
+  --danger-soft: rgba(185, 28, 28, 0.09);
+  --danger-border: rgba(185, 28, 28, 0.22);
+
+  --info: #0369a1;
+  --info-soft: rgba(3, 105, 161, 0.09);
+  --info-border: rgba(3, 105, 161, 0.22);
+
+  /* Neutral Depth */
+  --shadow-card: 0 1px 2px rgba(17, 22, 31, 0.05);
+  --shadow-card-hover: 0 6px 18px rgba(17, 22, 31, 0.07);
+  --shadow-float: 0 12px 32px rgba(17, 22, 31, 0.10);
+
+  /* Motion */
+  --ease-riglab: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Anodized Chassis Surface Ramp (Dark) */
+  --bg-page: #0d1015;
+  --bg-surface: #131720;
+  --bg-raised: #1b212e;
+  --bg-subtle: #242c3c;
+  --bg-studio: #e9edf2;
+
+  /* Hairline Borders */
+  --border-hairline: rgba(238, 241, 246, 0.09);
+  --border-strong: rgba(238, 241, 246, 0.17);
+
+  /* Three Text Roles */
+  --text-primary: #eef1f6;
+  --text-secondary: #a0a8b8;
+  --text-muted: #7c8598;
+
+  /* Single Precision Accent (Blueprint Cobalt) */
+  --accent: #2563eb;
+  --accent-hover: #3b82f6;
+  --accent-active: #1d4ed8;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-border: rgba(96, 165, 250, 0.28);
+  --accent-text: #60a5fa;
+
+  /* Toned Semantic States */
+  --positive: #4ade80;
+  --positive-soft: rgba(74, 222, 128, 0.12);
+  --positive-border: rgba(74, 222, 128, 0.24);
+
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.12);
+  --warning-border: rgba(251, 191, 36, 0.25);
+
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --danger-border: rgba(248, 113, 113, 0.24);
+
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.12);
+  --info-border: rgba(56, 189, 248, 0.24);
+
+  /* Depth via surface steps + hairlines on Dark */
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes riglab-fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes riglab-skeleton-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 @layer base {
+  html {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+  }
+
   body {
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-sans);
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+}
+
+.riglab-enter {
+  animation: riglab-fade-rise 180ms var(--ease-riglab) both;
+}
+
+.riglab-skeleton {
+  animation: riglab-skeleton-breathe 1.6s var(--ease-riglab) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .riglab-enter,
+  .riglab-skeleton {
+    animation: none;
   }
 }

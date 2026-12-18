@@ -1,22 +1,76 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  AlertCircle,
-  ArrowRight,
-  CheckCircle2,
-  Cpu,
-  FileText,
-  Gauge,
-  RefreshCw,
-  ShieldCheck,
-  Sparkles,
-  Wrench,
-  Zap,
-} from 'lucide-react';
+import { AlertCircle, ArrowRight, RefreshCw, SlidersHorizontal, Wrench } from 'lucide-react';
 import type { CategoryDto, ProductDto } from '@riglab/shared';
 import { CategoryIcon, ProductCard } from '../components/common';
 import { Badge, Button, Card, ProductCardSkeleton, Skeleton } from '../components/ui';
 import { catalogApi } from '../services/api';
+
+const BENCH_PREVIEW_SLOTS = [
+  {
+    code: '01',
+    slot: 'CPU',
+    name: 'AMD Ryzen 7 7800X3D',
+    spec: 'AM5 · 120 Вт',
+  },
+  {
+    code: '02',
+    slot: 'GPU',
+    name: 'Sapphire NITRO+ RX 7800 XT 16GB',
+    spec: '16 ГБ · 263 Вт',
+  },
+  {
+    code: '03',
+    slot: 'MB',
+    name: 'MSI MAG B650 TOMAHAWK WIFI',
+    spec: 'ATX · DDR5',
+  },
+  {
+    code: '04',
+    slot: 'PSU',
+    name: 'be quiet! Pure Power 12 M 850W',
+    spec: '850 Вт · Gold',
+  },
+] as const;
+
+const BENCH_GALLERY = [
+  {
+    src: '/images/gpu-triple.jpg',
+    alt: 'Відеокарта Sapphire NITRO+ Radeon RX 7800 XT',
+    label: 'GPU · 263 Вт',
+  },
+  {
+    src: '/images/cpu-amd.jpg',
+    alt: 'Процесор AMD Ryzen 7 7800X3D',
+    label: 'CPU · AM5',
+  },
+  {
+    src: '/images/mb-atx.jpg',
+    alt: 'Материнська плата MSI MAG B650 TOMAHAWK WIFI',
+    label: 'MB · ATX',
+  },
+] as const;
+
+const RIGLAB_PRINCIPLES = [
+  {
+    index: '01',
+    title: 'Перевірка 8 правил сумісності',
+    description:
+      'Конфігуратор автоматично фільтрує несумісні материнські плати, модулі пам’яті, габаритні відеокарти та слабкі блоки живлення.',
+  },
+  {
+    index: '02',
+    title: 'Збірка та тестування за 1 500 ₴',
+    description:
+      'Замовте комплектуючі разом із кабель-менеджментом, оновленням BIOS і стрес-тестуванням системи перед видачею.',
+  },
+  {
+    index: '03',
+    title: 'Специфікації та накладні формату A4',
+    description:
+      'Формуйте структуровану специфікацію збірки з енергоспоживанням і товарний чек замовлення, готові до друку або збереження у PDF.',
+  },
+] as const;
 
 export function HomePage() {
   const [categories, setCategories] = useState<CategoryDto[]>([]);
@@ -46,93 +100,168 @@ export function HomePage() {
   }, [loadData]);
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-12 sm:space-y-16">
       {/* Hero Section */}
-      <section className="relative overflow-hidden rounded-3xl border border-indigo-200/80 bg-linear-to-br from-white via-indigo-50/60 to-slate-100 p-6 shadow-xs sm:p-10 lg:p-12 dark:border-indigo-900/60 dark:from-slate-900 dark:via-indigo-950/40 dark:to-slate-900">
-        <div className="grid items-center gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <Badge tone="indigo" className="mb-4">
-              <Sparkles className="h-3.5 w-3.5" />
-              Інтелектуальна система підбору ПК
-            </Badge>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl dark:text-white">
-              Зберіть ідеальний ПК без помилок сумісності
-            </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-              RigLab поєднує каталог актуальних комплектуючих із математичною перевіркою 8 правил
-              сумісності, точним розрахунком блока живлення та автоматичним підбором збірки під ваш
-              бюджет.
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link to="/configurator">
-                <Button size="lg" leftIcon={<Wrench className="h-4 w-4" />}>
-                  Відкрити конфігуратор ПК
-                </Button>
-              </Link>
-              <Link to="/configurator?autobuild=1">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  leftIcon={<Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />}
-                >
-                  Автопідбір під бюджет
-                </Button>
-              </Link>
-              <Link to="/catalog">
-                <Button size="lg" variant="ghost" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                  Перейти в каталог
-                </Button>
-              </Link>
-            </div>
+      <section className="grid items-center gap-8 pt-2 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-6">
+          <div className="inline-flex items-center gap-2 text-xs leading-4 text-[var(--text-secondary)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+            <span className="font-mono">RigLab · Конфігуратор та каталог ПК</span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 lg:col-span-5">
-            <Card padding="sm" className="bg-white/90 dark:bg-slate-900/90">
-              <ShieldCheck className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
-              <p className="mt-2.5 text-xl font-extrabold text-slate-900 dark:text-white">8 правил</p>
-              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                Миттєва перевірка сокетів, ОЗП, габаритів та портів
-              </p>
-            </Card>
-            <Card padding="sm" className="bg-white/90 dark:bg-slate-900/90">
-              <Zap className="h-6 w-6 text-amber-500" />
-              <p className="mt-2.5 text-xl font-extrabold text-slate-900 dark:text-white">+30% запас</p>
-              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                Точний розрахунок потужності БЖ під пікове навантаження
-              </p>
-            </Card>
-            <Card padding="sm" className="bg-white/90 dark:bg-slate-900/90">
-              <Gauge className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
-              <p className="mt-2.5 text-xl font-extrabold text-slate-900 dark:text-white">Баланс</p>
-              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                Аналіз CPU/GPU bottleneck та підбір під 3 сценарії
-              </p>
-            </Card>
-            <Card padding="sm" className="bg-white/90 dark:bg-slate-900/90">
-              <Cpu className="h-6 w-6 text-sky-600 dark:text-sky-400" />
-              <p className="mt-2.5 text-xl font-extrabold text-slate-900 dark:text-white">72 позиції</p>
-              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                AM4, AM5, LGA1700, DDR4/DDR5, актуальні відеокарти та СРО
-              </p>
-            </Card>
+          <h1 className="mt-4 text-3xl leading-[1.08] font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-5xl">
+            Підбір комплектуючих і перевірка сумісності ПК
+          </h1>
+
+          <p className="mt-4 max-w-xl text-base leading-7 text-[var(--text-secondary)] sm:text-lg">
+            Каталог актуального «заліза» з математичною перевіркою 8 правил сумісності, точним
+            розрахунком потужності блока живлення та автопідбором збірки під ваш бюджет.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link to="/configurator">
+              <Button size="lg" leftIcon={<Wrench className="h-4 w-4" strokeWidth={1.5} />}>
+                Відкрити конфігуратор ПК
+              </Button>
+            </Link>
+            <Link to="/configurator?autobuild=1">
+              <Button
+                size="lg"
+                variant="outline"
+                leftIcon={
+                  <SlidersHorizontal
+                    className="h-4 w-4 text-[var(--text-secondary)]"
+                    strokeWidth={1.5}
+                  />
+                }
+              >
+                Автопідбір під бюджет
+              </Button>
+            </Link>
+          </div>
+
+          <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-[var(--border-hairline)] pt-5">
+            <div>
+              <dt className="text-xs leading-4 text-[var(--text-muted)]">Перевірка вузлів</dt>
+              <dd className="mt-1 font-mono text-base font-medium tabular-nums text-[var(--text-primary)] sm:text-lg">
+                8 правил
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs leading-4 text-[var(--text-muted)]">Запас потужності БЖ</dt>
+              <dd className="mt-1 font-mono text-base font-medium tabular-nums text-[var(--text-primary)] sm:text-lg">
+                +30%
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs leading-4 text-[var(--text-muted)]">У каталозі</dt>
+              <dd className="mt-1 font-mono text-base font-medium tabular-nums text-[var(--text-primary)] sm:text-lg">
+                72 позиції
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        {/* Hero Moment: Live Engineering Build Spec Bench */}
+        <div className="lg:col-span-6">
+          <div className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] [box-shadow:var(--shadow-card)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] px-5 py-3">
+              <span className="font-mono text-xs leading-4 text-[var(--text-secondary)]">
+                Стенд конфігурації · AM5 / DDR5
+              </span>
+              <Badge tone="emerald" dot>
+                Сумісно · 8/8
+              </Badge>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] p-4">
+              {BENCH_GALLERY.map((item) => (
+                <div
+                  key={item.label}
+                  className="overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
+                >
+                  <div className="aspect-4/3 bg-[var(--bg-studio)] p-2">
+                    <img
+                      src={item.src}
+                      alt={item.alt}
+                      loading="eager"
+                      fetchPriority="high"
+                      className="h-full w-full object-contain dark:brightness-[0.95]"
+                    />
+                  </div>
+                  <div className="border-t border-[var(--border-hairline)] px-2 py-1 font-mono text-xs leading-4 tabular-nums text-[var(--text-muted)] truncate">
+                    {item.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="divide-y divide-[var(--border-hairline)] px-5">
+              {BENCH_PREVIEW_SLOTS.map((row) => (
+                <div
+                  key={row.code}
+                  className="flex items-center justify-between gap-3 py-3 text-sm"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="w-6 shrink-0 font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                      {row.code}
+                    </span>
+                    <span className="w-9 shrink-0 font-mono text-xs text-[var(--text-secondary)]">
+                      {row.slot}
+                    </span>
+                    <span className="truncate font-medium text-[var(--text-primary)]">
+                      {row.name}
+                    </span>
+                  </div>
+                  <span className="shrink-0 font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                    {row.spec}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 border-t border-[var(--border-hairline)] bg-[var(--bg-page)] px-5 py-4 sm:grid-cols-2">
+              <div>
+                <div className="flex items-center justify-between gap-2 text-xs leading-4">
+                  <span className="text-[var(--text-secondary)]">Навантаження БЖ</span>
+                  <span className="font-mono tabular-nums text-[var(--text-primary)]">
+                    463 / 850 Вт · 54%
+                  </span>
+                </div>
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                  <div className="h-full w-[54%] rounded-full bg-[var(--accent)]" />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between gap-2 text-xs leading-4">
+                  <span className="text-[var(--text-secondary)]">Баланс CPU / GPU</span>
+                  <span className="font-mono tabular-nums text-[var(--positive)]">
+                    89% · Збалансовано
+                  </span>
+                </div>
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                  <div className="h-full w-[89%] rounded-full bg-[var(--positive)]" />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Error alert if API failed */}
       {error && (
-        <Card className="border-rose-200 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/30">
+        <Card className="border-[var(--danger-border)] bg-[var(--danger-soft)]">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3 text-rose-800 dark:text-rose-200">
-              <AlertCircle className="h-5 w-5 shrink-0" />
+            <div className="flex items-center gap-3 text-[var(--danger)]">
+              <AlertCircle className="h-5 w-5 shrink-0" strokeWidth={1.5} />
               <p className="text-sm font-medium">{error}</p>
             </div>
             <Button
               size="sm"
               variant="outline"
               onClick={() => void loadData()}
-              leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+              leftIcon={<RefreshCw className="h-4 w-4" strokeWidth={1.5} />}
             >
               Спробувати ще раз
             </Button>
@@ -142,43 +271,51 @@ export function HomePage() {
 
       {/* Categories Grid */}
       <section>
-        <div className="mb-5 flex items-end justify-between gap-4">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-2xl leading-8 font-medium tracking-[-0.01em] text-[var(--text-primary)]">
               Категорії комплектуючих
             </h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
               Оберіть категорію для фільтрації за технічними характеристиками
             </p>
           </div>
           <Link
             to="/catalog"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-text)] transition-opacity duration-150 hover:opacity-80"
           >
             Усі товари
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {loading
             ? Array.from({ length: 8 }).map((_, i) => (
                 <Card key={i} padding="sm">
-                  <Skeleton className="h-10 w-10 rounded-xl" />
-                  <Skeleton className="mt-3 h-4 w-28" />
-                  <Skeleton className="mt-1.5 h-3 w-16" />
+                  <div className="flex items-center justify-between">
+                    <Skeleton className="h-9 w-9 rounded-lg" />
+                    <Skeleton className="h-4 w-6" />
+                  </div>
+                  <Skeleton className="mt-4 h-4 w-28" />
+                  <Skeleton className="mt-2 h-3 w-16" />
                 </Card>
               ))
-            : categories.map((cat) => (
+            : categories.map((cat, idx) => (
                 <Link key={cat.id} to={`/catalog?category=${cat.slug}`} className="group block">
                   <Card hover padding="sm" className="h-full">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 transition-colors group-hover:bg-indigo-600 group-hover:text-white dark:bg-indigo-950/70 dark:text-indigo-400 dark:group-hover:bg-indigo-500">
-                      <CategoryIcon slug={cat.slug} className="h-5 w-5" />
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-raised)] text-[var(--text-secondary)] transition-colors duration-150 group-hover:border-[var(--accent-border)] group-hover:text-[var(--accent-text)]">
+                        <CategoryIcon slug={cat.slug} className="h-4 w-4" strokeWidth={1.5} />
+                      </div>
+                      <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
                     </div>
-                    <h3 className="mt-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <h3 className="mt-4 text-sm font-medium text-[var(--text-primary)]">
                       {cat.nameUk}
                     </h3>
-                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    <p className="mt-1 font-mono text-xs leading-4 tabular-nums text-[var(--text-muted)]">
                       {cat.productCount ?? 0} позицій
                     </p>
                   </Card>
@@ -189,21 +326,21 @@ export function HomePage() {
 
       {/* Popular Products */}
       <section>
-        <div className="mb-5 flex items-end justify-between gap-4">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-2xl leading-8 font-medium tracking-[-0.01em] text-[var(--text-primary)]">
               Популярні комплектуючі
             </h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Найвищий рейтинг покупців та оптимальне співвідношення ціни й продуктивності
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              Найвищий рейтинг покупців і оптимальне співвідношення ціни та продуктивності
             </p>
           </div>
           <Link
             to="/catalog?sort=popular"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-text)] transition-opacity duration-150 hover:opacity-80"
           >
             Дивитись каталог
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
           </Link>
         </div>
 
@@ -216,38 +353,17 @@ export function HomePage() {
 
       {/* Advantages */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Card>
-          <CheckCircle2 className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
-          <h3 className="mt-3 text-base font-semibold text-slate-900 dark:text-white">
-            Гарантія повної сумісності
-          </h3>
-          <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
-            Автоматична фільтрація у конфігураторі приховує несумісні плати, модулі пам’яті,
-            задовгі відеокарти та слабкі блоки живлення.
-          </p>
-        </Card>
-
-        <Card>
-          <Wrench className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
-          <h3 className="mt-3 text-base font-semibold text-slate-900 dark:text-white">
-            Професійна збірка та тестування
-          </h3>
-          <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
-            Замовте комплектуючі разом із послугою кабель-менеджменту, оновлення BIOS та
-            стрес-тестування за фіксовану вартість 1 500 ₴.
-          </p>
-        </Card>
-
-        <Card>
-          <FileText className="h-6 w-6 text-sky-600 dark:text-sky-400" />
-          <h3 className="mt-3 text-base font-semibold text-slate-900 dark:text-white">
-            Друковані A4-специфікації та чеки
-          </h3>
-          <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
-            Отримуйте охайну специфікацію конфігурації ПК з енергоспоживанням та товарну накладну
-            замовлення, готову до друку або збереження у PDF.
-          </p>
-        </Card>
+        {RIGLAB_PRINCIPLES.map((item) => (
+          <Card key={item.index} padding="md">
+            <span className="font-mono text-xs leading-4 tabular-nums text-[var(--text-muted)]">
+              {item.index}
+            </span>
+            <h3 className="mt-3 text-base font-medium text-[var(--text-primary)]">{item.title}</h3>
+            <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
+              {item.description}
+            </p>
+          </Card>
+        ))}
       </section>
     </div>
   );

@@ -13,25 +13,30 @@ import type { CategorySlug } from '@riglab/shared';
 interface CategoryIconProps {
   slug: CategorySlug;
   className?: string;
+  strokeWidth?: number;
 }
 
-export function CategoryIcon({ slug, className = 'h-5 w-5' }: CategoryIconProps) {
+export function CategoryIcon({
+  slug,
+  className = 'h-4 w-4',
+  strokeWidth = 1.5,
+}: CategoryIconProps) {
   switch (slug) {
     case 'cpu':
-      return <Cpu className={className} />;
+      return <Cpu className={className} strokeWidth={strokeWidth} />;
     case 'motherboard':
-      return <CircuitBoard className={className} />;
+      return <CircuitBoard className={className} strokeWidth={strokeWidth} />;
     case 'gpu':
-      return <MonitorPlay className={className} />;
+      return <MonitorPlay className={className} strokeWidth={strokeWidth} />;
     case 'ram':
-      return <MemoryStick className={className} />;
+      return <MemoryStick className={className} strokeWidth={strokeWidth} />;
     case 'storage':
-      return <HardDrive className={className} />;
+      return <HardDrive className={className} strokeWidth={strokeWidth} />;
     case 'psu':
-      return <Zap className={className} />;
+      return <Zap className={className} strokeWidth={strokeWidth} />;
     case 'case':
-      return <Box className={className} />;
+      return <Box className={className} strokeWidth={strokeWidth} />;
     case 'cooler':
-      return <Fan className={className} />;
+      return <Fan className={className} strokeWidth={strokeWidth} />;
   }
 }

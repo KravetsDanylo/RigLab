@@ -17,34 +17,34 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       {label && (
         <label
           htmlFor={inputId}
-          className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+          className="mb-2 block text-sm font-medium text-[var(--text-secondary)]"
         >
           {label}
         </label>
       )}
       <div className="relative">
         {leftIcon && (
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[var(--text-muted)]">
             {leftIcon}
           </span>
         )}
         <input
           ref={ref}
           id={inputId}
-          className={`h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 ${
-            leftIcon ? 'pl-9' : ''
+          className={`h-10 w-full rounded-lg border bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-[border-color,box-shadow] duration-150 ease-[var(--ease-riglab)] focus:outline-none focus:ring-2 ${
+            leftIcon ? 'pl-10' : ''
           } ${
             error
-              ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20'
-              : 'border-slate-300 dark:border-slate-700'
+              ? 'border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger-soft)]'
+              : 'border-[var(--border-strong)] focus:border-[var(--accent)] focus:ring-[var(--accent-soft)]'
           } ${className}`}
           {...rest}
         />
       </div>
       {error ? (
-        <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{error}</p>
+        <p className="mt-1 text-xs leading-4 text-[var(--danger)]">{error}</p>
       ) : helperText ? (
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{helperText}</p>
+        <p className="mt-1 text-xs leading-4 text-[var(--text-muted)]">{helperText}</p>
       ) : null}
     </div>
   );

@@ -29,26 +29,38 @@ const COMPAT_CONFIG: Record<CompatibilityStatus, { label: string; tone: BadgeTon
 export function StatusBadge(props: StatusBadgeProps) {
   if (props.kind === 'stock') {
     if (props.stock <= 0) {
-      return <Badge tone="rose">Немає в наявності</Badge>;
+      return (
+        <Badge tone="rose" dot>
+          Немає в наявності
+        </Badge>
+      );
     }
     if (props.stock <= LOW_STOCK_THRESHOLD) {
       return (
-        <Badge tone="amber">
+        <Badge tone="amber" dot>
           {props.showCount ? `Закінчується (${props.stock} шт.)` : 'Закінчується'}
         </Badge>
       );
     }
     return (
-      <Badge tone="emerald">
+      <Badge tone="emerald" dot>
         {props.showCount ? `В наявності (${props.stock} шт.)` : 'В наявності'}
       </Badge>
     );
   }
 
   if (props.kind === 'order') {
-    return <Badge tone={ORDER_TONES[props.status]}>{ORDER_STATUS_LABELS_UK[props.status]}</Badge>;
+    return (
+      <Badge tone={ORDER_TONES[props.status]} dot>
+        {ORDER_STATUS_LABELS_UK[props.status]}
+      </Badge>
+    );
   }
 
   const compat = COMPAT_CONFIG[props.status];
-  return <Badge tone={compat.tone}>{compat.label}</Badge>;
+  return (
+    <Badge tone={compat.tone} dot>
+      {compat.label}
+    </Badge>
+  );
 }

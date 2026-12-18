@@ -15,7 +15,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       {label && (
         <label
           htmlFor={selectId}
-          className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+          className="mb-2 block text-sm font-medium text-[var(--text-secondary)]"
         >
           {label}
         </label>
@@ -23,14 +23,16 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       <select
         ref={ref}
         id={selectId}
-        className={`h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:bg-slate-950 dark:text-slate-100 ${
-          error ? 'border-rose-400' : 'border-slate-300 dark:border-slate-700'
+        className={`h-10 w-full rounded-lg border bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] transition-[border-color,box-shadow] duration-150 ease-[var(--ease-riglab)] focus:outline-none focus:ring-2 ${
+          error
+            ? 'border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger-soft)]'
+            : 'border-[var(--border-strong)] focus:border-[var(--accent)] focus:ring-[var(--accent-soft)]'
         } ${className}`}
         {...rest}
       >
         {children}
       </select>
-      {error && <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{error}</p>}
+      {error && <p className="mt-1 text-xs leading-4 text-[var(--danger)]">{error}</p>}
     </div>
   );
 });

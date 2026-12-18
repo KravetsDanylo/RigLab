@@ -4,29 +4,42 @@ export type BadgeTone = 'neutral' | 'indigo' | 'emerald' | 'amber' | 'rose' | 's
 
 interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: BadgeTone;
+  dot?: boolean;
 }
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
   neutral:
-    'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+    'bg-[var(--bg-raised)] text-[var(--text-secondary)] border-[var(--border-hairline)]',
   indigo:
-    'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/80',
+    'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent-border)]',
   emerald:
-    'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/80',
+    'bg-[var(--positive-soft)] text-[var(--positive)] border-[var(--positive-border)]',
   amber:
-    'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/80',
+    'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning-border)]',
   rose:
-    'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/80',
+    'bg-[var(--danger-soft)] text-[var(--danger)] border-[var(--danger-border)]',
   sky:
-    'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/80',
+    'bg-[var(--info-soft)] text-[var(--info)] border-[var(--info-border)]',
 };
 
-export function Badge({ tone = 'neutral', className = '', children, ...rest }: BadgeProps) {
+export function Badge({
+  tone = 'neutral',
+  dot = false,
+  className = '',
+  children,
+  ...rest
+}: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${TONE_CLASSES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs leading-4 font-medium ${TONE_CLASSES[tone]} ${className}`}
       {...rest}
     >
+      {dot && (
+        <span
+          className="h-1.5 w-1.5 shrink-0 rounded-full bg-current"
+          aria-hidden="true"
+        />
+      )}
       {children}
     </span>
   );
