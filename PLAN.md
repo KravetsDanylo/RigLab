@@ -75,7 +75,7 @@
 - [x] Реалізувати `/print/admin-report` — Звіт з реалізації та складських залишків.
 
 ## Етап 8: Фінальна верифікація та матеріали до захисту
-- [ ] Прогнати `npm run typecheck`, `npm test`, `npm run build` та перевірити production-режим `npm start`.
-- [ ] Перевірити ключові сценарії в браузері (Desktop + Mobile, Light + Dark, 3 друковані форми, консолі без помилок).
-- [ ] Провести аудит безпеки (`security-audit` checklist).
-- [ ] Оновити `docs/diagrams.md` за фактичним кодом та зберегти протокол/таблиці тестування в `docs/test-report.md` для розділу 3.4 записки.
+- [x] Прогнати `npm run typecheck`, `npm test`, `npm run build` та перевірити production-режим `npm start`.
+- [x] Перевірити ключові сценарії в браузері (Desktop + Mobile, Light + Dark, 3 друковані форми, консолі без помилок).
+- [x] Провести аудит безпеки (`security-audit` checklist).
+- [x] Оновити `docs/diagrams.md` за фактичним кодом та зберегти протокол/таблиці тестування в `docs/test-report.md` для розділу 3.4 записки.
