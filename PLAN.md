@@ -29,12 +29,12 @@
 - [x] Написати повний набір unit-тестів Vitest у `server/src/tests/engines.test.ts` (всі 8 правил, крайні випадки, 3 сценарії автопідбору) і переконатися, що всі проходять.
 
 ## Етап 3: Backend REST API та інтеграційні тести
-- [ ] Реалізувати Auth (`/api/auth/register`, `/login`, `/me`) + middleware `requireAuth`, `optionalAuth`, `requireAdmin`.
-- [ ] Реалізувати каталог (`/api/categories`, `/api/products`, `/api/products/filters/:slug`, `/api/products/:id`, `/api/products/:id/reviews`).
-- [ ] Реалізувати конфігуратор та збережені збірки (`/api/configurator/validate`, `/compatible`, `/auto-build`, `/api/builds`).
-- [ ] Реалізувати замовлення (`/api/orders`, `/api/orders/my`, `/api/orders/:id`) із транзакційним списанням `stock` та підтримкою гостьового checkout.
-- [ ] Реалізувати адмін-ендпоінти (`/api/admin/products`, `/api/admin/orders`, `/api/admin/analytics`, `/api/admin/reports/sales.csv`) із поверненням `stock` при скасуванні.
-- [ ] Написати інтеграційні тести Supertest у `server/src/tests/api.test.ts` (auth, фільтри, конфігуратор, транзакційне замовлення, RBAC 401/403).
+- [x] Реалізувати Auth (`/api/auth/register`, `/login`, `/me`) + middleware `requireAuth`, `optionalAuth`, `requireAdmin`.
+- [x] Реалізувати каталог (`/api/categories`, `/api/products`, `/api/products/filters/:slug`, `/api/products/:id`, `/api/products/:id/reviews`).
+- [x] Реалізувати конфігуратор та збережені збірки (`/api/configurator/validate`, `/compatible`, `/auto-build`, `/api/builds`).
+- [x] Реалізувати замовлення (`/api/orders`, `/api/orders/my`, `/api/orders/:id`) із транзакційним списанням `stock` та підтримкою гостьового checkout.
+- [x] Реалізувати адмін-ендпоінти (`/api/admin/products`, `/api/admin/orders`, `/api/admin/analytics`, `/api/admin/reports/sales.csv`) із поверненням `stock` при скасуванні.
+- [x] Написати інтеграційні тести Supertest у `server/src/tests/api.test.ts` (auth, фільтри, конфігуратор, транзакційне замовлення, RBAC 401/403).
 
 ## Етап 4: Frontend — Дизайн-система, Каталог, Картка товару, Порівняння
 - [ ] Налаштувати дизайн-токени Tailwind, шрифти, світлу тему за замовчуванням + перемикач Dark Mode (`themeStore`).

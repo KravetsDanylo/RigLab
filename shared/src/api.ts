@@ -160,6 +160,12 @@ export interface BuildValidationResultDto {
 
 export type BuildSlotsInput = Partial<Record<CategorySlug, string>>;
 
+export interface CompatibleCandidateDto {
+  product: ProductDto;
+  isCompatible: boolean;
+  issues: CompatibilityIssueDto[];
+}
+
 export interface AutoBuildRequestDto {
   budget: number;
   purpose: AutoBuildPurpose;
