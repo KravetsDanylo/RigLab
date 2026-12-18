@@ -153,7 +153,14 @@ export async function getAnalytics(query: AnalyticsQuery): Promise<AdminAnalytic
 }
 
 function escapeCsvCell(value: string | number): string {
-  const str = String(value);
+  let str = String(value);
+  // Prevent CSV / Excel formula injection while preserving standard phone numbers (+380...)
+  if (
+    typeof value === 'string' &&
+    (/^[=@\t\r]/.test(str) || (/^[+-]/.test(str) && !/^\+\d[\d\s()-]+$/.test(str)))
+  ) {
+    str = `'${str}`;
+  }
   if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }

@@ -16,13 +16,14 @@ export interface GuestOrderTokenPayload {
 
 export function signAuthToken(payload: AuthTokenPayload): string {
   const options: SignOptions = {
+    algorithm: 'HS256',
     expiresIn: env.JWT_EXPIRES_IN as SignOptions['expiresIn'],
   };
   return jwt.sign(payload, env.JWT_SECRET, options);
 }
 
 export function verifyAuthToken(token: string): AuthTokenPayload {
-  const decoded = jwt.verify(token, env.JWT_SECRET);
+  const decoded = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
   if (typeof decoded !== 'object' || decoded === null || !('sub' in decoded) || !('role' in decoded)) {
     throw new Error('Invalid token payload');
   }
@@ -35,12 +36,12 @@ export function signGuestOrderToken(orderId: string, orderNumber: string): strin
     orderId,
     orderNumber,
   };
-  return jwt.sign(payload, env.JWT_SECRET, { expiresIn: '30d' });
+  return jwt.sign(payload, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '30d' });
 }
 
 export function verifyGuestOrderToken(token: string, expectedOrderId: string): boolean {
   try {
-    const decoded = jwt.verify(token, env.JWT_SECRET);
+    const decoded = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
     if (typeof decoded !== 'object' || decoded === null) {
       return false;
     }

@@ -428,6 +428,31 @@ describe('RigLab REST API Integration Suite', () => {
         });
       expect(invalidSpecsRes.status).toBe(400);
 
+      // Unsafe imageUrl (XSS protocol / path traversal) -> 400
+      const unsafeImageRes = await request(app)
+        .post('/api/admin/products')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          sku: `RL-TEST-XSS-${Date.now()}`,
+          name: 'Unsafe Image Product',
+          brand: 'TestBrand',
+          categorySlug: 'psu',
+          price: 4500,
+          stock: 5,
+          tdpWatts: 0,
+          performanceScore: 70,
+          imageUrl: 'javascript:alert(1)',
+          description: 'Перевірка захисту imageUrl від XSS та зовнішніх посилань',
+          specs: {
+            wattage: 750,
+            efficiency: '80+ Gold',
+            modular: 'Full',
+            formFactor: 'ATX',
+          },
+        });
+      expect(unsafeImageRes.status).toBe(400);
+      expect(unsafeImageRes.body.error.code).toBe('VALIDATION_ERROR');
+
       // Valid product creation -> 201
       const uniqueSku = `RL-TEST-PSU-${Date.now()}`;
       const createRes = await request(app)

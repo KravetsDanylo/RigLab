@@ -40,6 +40,16 @@ export const adminProductsQuerySchema = z.object({
     .default('true'),
 });
 
+const safeImageUrlSchema = z
+  .string()
+  .trim()
+  .min(1, 'Вкажіть шлях до локального зображення')
+  .max(300)
+  .refine(
+    (val) => /^\/images\/[a-zA-Z0-9._/-]+$/.test(val) && !val.includes('..'),
+    'Шлях зображення має починатися з /images/ без відносних переходів',
+  );
+
 export const adminCreateProductBodySchema = z.object({
   sku: z.string().trim().min(3, 'Вкажіть унікальний SKU (від 3 символів)').max(40),
   name: z.string().trim().min(3, 'Вкажіть назву товару').max(160),
@@ -51,12 +61,7 @@ export const adminCreateProductBodySchema = z.object({
   stock: z.number().int().min(0, 'Залишок не може бути від’ємним'),
   tdpWatts: z.number().int().min(0).max(1500).default(0),
   performanceScore: z.number().int().min(1).max(100),
-  imageUrl: z
-    .string()
-    .trim()
-    .min(1, 'Вкажіть шлях або URL зображення')
-    .max(300)
-    .default('/images/cpu-amd.jpg'),
+  imageUrl: safeImageUrlSchema.default('/images/cpu-amd.jpg'),
   description: z.string().trim().min(5, 'Додайте опис товару').max(2000),
   specs: z.record(z.unknown()),
   isActive: z.boolean().default(true),
@@ -71,7 +76,7 @@ export const adminUpdateProductBodySchema = z.object({
   stock: z.number().int().min(0, 'Залишок не може бути від’ємним').optional(),
   tdpWatts: z.number().int().min(0).max(1500).optional(),
   performanceScore: z.number().int().min(1).max(100).optional(),
-  imageUrl: z.string().trim().min(1).max(300).optional(),
+  imageUrl: safeImageUrlSchema.optional(),
   description: z.string().trim().min(5).max(2000).optional(),
   specs: z.record(z.unknown()).optional(),
   isActive: z.boolean().optional(),

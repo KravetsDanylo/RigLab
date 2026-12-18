@@ -29,9 +29,13 @@ export function createApp(): express.Express {
     }),
   );
 
+  const allowedOrigins = Array.from(
+    new Set([env.CLIENT_URL, `http://localhost:${env.PORT}`, `http://127.0.0.1:${env.PORT}`]),
+  );
+
   app.use(
     cors({
-      origin: env.NODE_ENV === 'production' || isCompiledRuntime ? true : env.CLIENT_URL,
+      origin: allowedOrigins,
       credentials: true,
     }),
   );
