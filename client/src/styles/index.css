@@ -17,7 +17,7 @@
   --bg-surface: #ffffff;
   --bg-raised: #eef1f5;
   --bg-subtle: #e4e8ef;
-  --bg-studio: #eef1f5;
+  --bg-studio: #f2f4f8;
 
   /* Hairline Borders */
   --border-hairline: rgba(17, 22, 31, 0.09);
@@ -70,7 +70,7 @@
   --bg-surface: #131720;
   --bg-raised: #1b212e;
   --bg-subtle: #242c3c;
-  --bg-studio: #e9edf2;
+  --bg-studio: #eaeef3;
 
   /* Hairline Borders */
   --border-hairline: rgba(238, 241, 246, 0.09);

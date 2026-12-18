@@ -65,7 +65,7 @@ export function ProductCard({
           src={product.imageUrl}
           alt={product.name}
           loading="lazy"
-          className="h-full w-full object-contain dark:brightness-[0.95]"
+          className="h-full w-full object-contain mix-blend-multiply"
         />
       </Link>
 

@@ -103,7 +103,7 @@ export function HomePage() {
     <div className="space-y-12 sm:space-y-16">
       {/* Hero Section */}
       <section className="grid items-center gap-8 pt-2 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <div className="inline-flex items-center gap-2 text-xs leading-4 text-[var(--text-secondary)]">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
             <span className="font-mono">RigLab · Конфігуратор та каталог ПК</span>
@@ -163,9 +163,9 @@ export function HomePage() {
         </div>
 
         {/* Hero Moment: Live Engineering Build Spec Bench */}
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <div className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] [box-shadow:var(--shadow-card)]">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] px-5 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] px-4 py-3 sm:px-5">
               <span className="font-mono text-xs leading-4 text-[var(--text-secondary)]">
                 Стенд конфігурації · AM5 / DDR5
               </span>
@@ -174,39 +174,39 @@ export function HomePage() {
               </Badge>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] p-4">
+            <div className="grid grid-cols-3 gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] p-3 sm:gap-3 sm:p-4">
               {BENCH_GALLERY.map((item) => (
                 <div
                   key={item.label}
-                  className="overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
+                  className="min-w-0 overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
                 >
-                  <div className="aspect-4/3 bg-[var(--bg-studio)] p-2">
+                  <div className="aspect-square bg-[var(--bg-studio)] p-1.5 sm:p-2">
                     <img
                       src={item.src}
                       alt={item.alt}
                       loading="eager"
                       fetchPriority="high"
-                      className="h-full w-full object-contain dark:brightness-[0.95]"
+                      className="h-full w-full object-contain mix-blend-multiply"
                     />
                   </div>
-                  <div className="border-t border-[var(--border-hairline)] px-2 py-1 font-mono text-xs leading-4 tabular-nums text-[var(--text-muted)] truncate">
+                  <div className="truncate border-t border-[var(--border-hairline)] px-2 py-1 font-mono text-xs leading-4 tabular-nums text-[var(--text-muted)]">
                     {item.label}
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="divide-y divide-[var(--border-hairline)] px-5">
+            <div className="divide-y divide-[var(--border-hairline)] px-4 sm:px-5">
               {BENCH_PREVIEW_SLOTS.map((row) => (
                 <div
                   key={row.code}
-                  className="flex items-center justify-between gap-3 py-3 text-sm"
+                  className="flex items-center justify-between gap-2 py-3 text-sm sm:gap-3"
                 >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="w-6 shrink-0 font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                  <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+                    <span className="hidden w-6 shrink-0 font-mono text-xs tabular-nums text-[var(--text-muted)] sm:inline">
                       {row.code}
                     </span>
-                    <span className="w-9 shrink-0 font-mono text-xs text-[var(--text-secondary)]">
+                    <span className="w-8 shrink-0 font-mono text-xs text-[var(--text-secondary)] sm:w-9">
                       {row.slot}
                     </span>
                     <span className="truncate font-medium text-[var(--text-primary)]">
@@ -220,12 +220,12 @@ export function HomePage() {
               ))}
             </div>
 
-            <div className="grid grid-cols-1 gap-4 border-t border-[var(--border-hairline)] bg-[var(--bg-page)] px-5 py-4 sm:grid-cols-2">
-              <div>
+            <div className="grid grid-cols-1 gap-4 border-t border-[var(--border-hairline)] bg-[var(--bg-page)] px-4 py-4 sm:grid-cols-2 sm:gap-6 sm:px-5">
+              <div className="min-w-0">
                 <div className="flex items-center justify-between gap-2 text-xs leading-4">
                   <span className="text-[var(--text-secondary)]">Навантаження БЖ</span>
                   <span className="font-mono tabular-nums text-[var(--text-primary)]">
-                    463 / 850 Вт · 54%
+                    463 / 850 Вт (54%)
                   </span>
                 </div>
                 <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
@@ -233,7 +233,7 @@ export function HomePage() {
                 </div>
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center justify-between gap-2 text-xs leading-4">
                   <span className="text-[var(--text-secondary)]">Баланс CPU / GPU</span>
                   <span className="font-mono tabular-nums text-[var(--positive)]">
