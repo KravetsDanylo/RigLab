@@ -34,3 +34,7 @@ Thumbs.db
 
 # Local-only UI audit skill
 .agents/skills/unslop/
+
+# Local-only coursework report writer skill and draft sections
+.agents/skills/report-writer/
+report/
